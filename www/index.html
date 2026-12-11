@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kafe & Restoran Adisyon, Stok ve Kâr Takip Sistemi</title>
+  <title>Maraton POS — Cafe & Restoran Adisyon, Stok ve Kâr Takip Sistemi</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -14,9 +14,139 @@
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Instagram-style Launch Splash Animation */
+    #appLaunchSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: radial-gradient(circle at 50% 42%, #1d293a 0%, #121a25 65%, #0b1017 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1), transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: opacity, transform;
+    }
+    #appLaunchSplash.splash-hide {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+    .splash-badge-wrap {
+      position: relative;
+      animation: splashPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .splash-ring {
+      position: absolute;
+      inset: -10px;
+      border-radius: 2rem;
+      border: 2px solid rgba(232, 194, 106, 0.35);
+      animation: splashRing 0.9s ease-out forwards;
+    }
+    .splash-badge {
+      width: 96px;
+      height: 96px;
+      border-radius: 1.75rem;
+      background: linear-gradient(145deg, #1b2636 0%, #0f1620 100%);
+      border: 2px solid rgba(232, 194, 106, 0.85);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 32px rgba(217, 164, 65, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .splash-title {
+      margin-top: 20px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      background: linear-gradient(135deg, #f8e3a3 0%, #d4a441 50%, #f5d682 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: splashTextIn 0.45s ease-out 0.2s forwards;
+    }
+    .splash-sub {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #94a3b8;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: splashTextIn 0.4s ease-out 0.32s forwards;
+    }
+    .splash-footer {
+      position: absolute;
+      bottom: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      animation: splashTextIn 0.4s ease-out 0.3s forwards;
+    }
+    .splash-bar {
+      width: 44px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(232, 194, 106, 0.2);
+      overflow: hidden;
+      position: relative;
+    }
+    .splash-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 55%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #d4a441, #f8e3a3);
+      animation: splashBarSlide 0.95s ease-in-out forwards;
+    }
+    @keyframes splashPop {
+      0% { opacity: 0; transform: scale(0.55); }
+      70% { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes splashRing {
+      0% { opacity: 0.85; transform: scale(0.88); }
+      100% { opacity: 0; transform: scale(1.28); }
+    }
+    @keyframes splashTextIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes splashBarSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(185%); }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- LAUNCH SPLASH ANIMATION -->
+  <div id="appLaunchSplash" aria-hidden="true">
+    <div class="splash-badge-wrap">
+      <div class="splash-ring"></div>
+      <div class="splash-badge">
+        <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mGold" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FCE7A2"/>
+              <stop offset="50%" stop-color="#D4A441"/>
+              <stop offset="100%" stop-color="#B78223"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 48V18L32 35L52 18V48" stroke="url(#mGold)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M21 48V32L32 41L43 32V48" stroke="url(#mGold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+        </svg>
+      </div>
+    </div>
+    <div class="splash-title">MARATON POS</div>
+    <div class="splash-sub">Cafe &amp; Restoran POS Sistemi</div>
+    <div class="splash-footer">
+      <div class="splash-bar"></div>
+    </div>
+  </div>
 
   <!-- ONBOARDING / MULTI-TENANT ENTRY SCREEN -->
   <div id="onboardingScreen" class="fixed inset-0 z-[70] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto hidden">
@@ -3349,6 +3479,18 @@
     }
 
     initApp();
+
+    // Dismiss launch splash smoothly (~1.15s)
+    (function () {
+      const splash = document.getElementById('appLaunchSplash');
+      if (!splash) return;
+      setTimeout(() => {
+        splash.classList.add('splash-hide');
+        setTimeout(() => {
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 380);
+      }, 1050);
+    })();
   </script>
 </body>
 </html>
