@@ -55,7 +55,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug bundleRelease
 
-      - name: AAB Dosyasını İmzala (Keystore Secret Tanımlıysa)
+            - name: AAB Dosyasını İmzala (Keystore Secret Tanımlıysa)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -63,7 +63,12 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+            python3 - << 'PYEOF'
+          import base64, os, re
+          raw = re.sub(r"\s+", "", os.environ["KEYSTORE_BASE64"])
+          with open("release.jks", "wb") as f:
+              f.write(base64.b64decode(raw))
+          PYEOF
             jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
               -keystore release.jks \
               -storepass "$KEYSTORE_PASSWORD" \
@@ -75,6 +80,7 @@ jobs:
           else
             echo "Keystore secret tanımlı değil, imzasız devam ediliyor."
           fi
+
 
       - name: APK Dosyasını Yükle (Tablete Kurulum İçin)
         uses: actions/upload-artifact@v4
