@@ -48,7 +48,6 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
@@ -58,7 +57,7 @@ jobs:
               -storepass "$KEYSTORE_PASSWORD" \
               -keypass "$KEY_PASSWORD" \
               android/app/build/outputs/bundle/release/app-release.aab \
-              "$KEY_ALIAS"
+              maratonpos
             jarsigner -verify -verbose android/app/build/outputs/bundle/release/app-release.aab
             rm -f release.jks
           else
