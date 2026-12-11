@@ -1155,7 +1155,7 @@
     const APP_CLOUD_CONFIG = {
       firebaseRtdbUrl: 'https://maraton-adisyon-sistemi-default-rtdb.europe-west1.firebasedatabase.app',
       firebaseApiKey: 'AIzaSyDmZbTR8TA6yK-RtykBZiD60nsAl-jUykM',
-      emailWebhookUrl: ''  // İleride Firebase Cloud Function / Resend / EmailJS uç noktası buraya yazılır
+      emailWebhookUrl: 'https://script.google.com/macros/s/AKfycby-WqOKtXNSc7Sj-nYXUMUVuMja5D1FmXKrnP2JAMURUARRbcv4VRLNgzWfQim2puqR/exec'
     };
 
     const TENANTS_STORAGE_KEY = 'kafe_saas_tenants_v1';
@@ -3341,35 +3341,45 @@
     }
 
     async function dispatchEmailReport(recipient, targetDate, isAuto = false) {
+      const cleanRecipient = (recipient || '').trim();
+      if (!cleanRecipient || !cleanRecipient.includes('@')) {
+        if (!isAuto) showToast('Lütfen geçerli bir alıcı e-posta adresi girin.', 'error');
+        return false;
+      }
       const { subject, body } = buildDailyEmailSummary(targetDate);
       const webhook = (APP_CLOUD_CONFIG.emailWebhookUrl || '').trim();
       if (webhook && webhook.startsWith('https://')) {
         try {
           const res = await fetch(webhook, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               businessCode: state.businessCode,
               bizName: state.bizName,
-              to: recipient,
+              to: cleanRecipient,
               subject,
               text: body
             })
           });
-          if (res.ok) {
+          const data = await res.json().catch(() => null);
+          if (res.ok && (!data || data.ok !== false)) {
+            if (!state.emailSettings) state.emailSettings = {};
             state.emailSettings.lastSentDate = targetDate || getLocalDateStr();
             saveState();
-            showToast(`Rapor ${recipient} adresine otomatik gönderildi.`);
+            showToast(isAuto ? `Gün sonu raporu ${cleanRecipient} adresine otomatik gönderildi.` : `Rapor ${cleanRecipient} adresine gönderildi.`);
             return true;
           }
-        } catch (e) {}
-      }
-      if (!isAuto) {
-        if (!recipient || !recipient.includes('@')) {
-          showToast('Lütfen geçerli bir alıcı e-posta adresi girin.', 'error');
+          if (!isAuto) {
+            showToast('E-posta gönderilemedi: ' + ((data && data.error) || 'Sunucu yanıt vermedi.'), 'error');
+          }
+          return false;
+        } catch (e) {
+          if (!isAuto) showToast('Bağlantı hatası: İnternetinizi kontrol edip tekrar deneyin.', 'error');
           return false;
         }
-        const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      }
+      if (!isAuto) {
+        const mailtoUrl = `mailto:${encodeURIComponent(cleanRecipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         window.location.href = mailtoUrl;
         showToast('E-posta uygulamanızda rapor taslağı açılıyor...');
         return true;
@@ -3391,9 +3401,18 @@
       copyTextSafe(document.getElementById('emailReportBodyPreview').value, 'Gün sonu raporu kopyalandı.');
     });
     document.getElementById('sendEmailReportNowBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('sendEmailReportNowBtn');
       const to = document.getElementById('emailReportRecipientInput').value.trim();
       const targetDate = reportDateFilter || getLocalDateStr();
-      await dispatchEmailReport(to, targetDate, false);
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Gönderiliyor...</span>';
+      try {
+        await dispatchEmailReport(to, targetDate, false);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
     });
 
     document.getElementById('exportDataBtn').addEventListener('click', () => {
