@@ -56,22 +56,25 @@ jobs:
           ./gradlew assembleDebug bundleRelease
 
       - name: AAB Dosyasını İmzala (Keystore Secret Tanımlıysa)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > release.jks
-          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
-            -keystore release.jks \
-            -storepass "$KEYSTORE_PASSWORD" \
-            -keypass "$KEY_PASSWORD" \
-            android/app/build/outputs/bundle/release/app-release.aab \
-            "$KEY_ALIAS"
-          jarsigner -verify -verbose android/app/build/outputs/bundle/release/app-release.aab
-          rm -f release.jks
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+            jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
+              -keystore release.jks \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              android/app/build/outputs/bundle/release/app-release.aab \
+              "$KEY_ALIAS"
+            jarsigner -verify -verbose android/app/build/outputs/bundle/release/app-release.aab
+            rm -f release.jks
+          else
+            echo "Keystore secret tanımlı değil, imzasız devam ediliyor."
+          fi
 
       - name: APK Dosyasını Yükle (Tablete Kurulum İçin)
         uses: actions/upload-artifact@v4
