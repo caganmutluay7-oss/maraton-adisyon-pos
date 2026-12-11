@@ -1,7 +1,7 @@
 {
   "name": "maraton-adisyon-pos",
   "version": "1.0.0",
-  "description": "Kafe & Restoran Adisyon, Stok ve Kâr Takip Sistemi",
+  "description": "Maraton POS: Cafe & Restoran POS Sistemi",
   "scripts": {
     "cap:sync": "npx cap sync android",
     "cap:open": "npx cap open android"
@@ -13,6 +13,7 @@
     "@capacitor/status-bar": "^6.0.1"
   },
   "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^6.1.2"
   }
 }
