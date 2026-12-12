@@ -201,12 +201,34 @@
           </select>
         </div>
 
+        <div class="bg-slate-900 text-white rounded-2xl p-3.5 space-y-2 border border-slate-800">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-amber-400 flex items-center gap-1.5">
+              <i data-lucide="crown" class="w-3.5 h-3.5"></i> Maraton POS Pro — 7 Gün Ücretsiz
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Kart Gerekmez</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-white/5 border border-white/10 rounded-xl py-1.5 px-2">
+              <div class="text-[10px] text-slate-300">Aylık Plan</div>
+              <div class="text-xs font-extrabold text-white">₺249 <span class="text-[10px] font-normal text-slate-400">/ ay</span></div>
+            </div>
+            <div class="bg-amber-500/15 border border-amber-400/40 rounded-xl py-1.5 px-2">
+              <div class="text-[10px] text-amber-200">Yıllık (2 Ay Hediye)</div>
+              <div class="text-xs font-extrabold text-amber-300">₺2.490 <span class="text-[10px] font-normal text-amber-200/80">/ yıl</span></div>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-300 leading-relaxed">
+            7 gün tüm özellikler açık. Süre dolunca <strong>sipariş alma ve kasa kapatma</strong> açık kalır; menü, stok ve raporlar için abonelik gerekir.
+          </p>
+        </div>
+
         <button type="submit" class="w-full py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>İşletmeyi Oluştur ve Başla</span>
+          <span>7 Günlük Ücretsiz Denemeyi Başlat</span>
         </button>
 
-        <p class="text-[11px] text-slate-400 text-center pt-1">Otomatik 8 haneli İşletme Kodu üretilir; masaları ve saatlik ücreti içeriden ayarlayabilirsiniz.</p>
+        <p class="text-[11px] text-slate-400 text-center pt-1">Otomatik 8 haneli İşletme Kodu üretilir; masaları içeriden ayarlayabilirsiniz.</p>
       </form>
 
       <!-- Panel 2: Join Existing Business -->
@@ -921,6 +943,17 @@
           </span>
         </div>
 
+        <!-- Subscription Status Bar -->
+        <div class="flex items-center justify-between gap-2 bg-slate-900 text-white rounded-2xl px-4 py-3">
+          <div>
+            <div class="text-xs font-extrabold text-amber-400">Maraton POS Abonelik</div>
+            <div class="text-[11px] text-slate-300" id="settingsSubStatusText">7 Günlük Deneme Aktif</div>
+          </div>
+          <button type="button" id="openSubFromSettingsBtn" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold rounded-xl shrink-0 transition">
+            Planları Gör
+          </button>
+        </div>
+
         <!-- Business Code & Waiter Invite Card -->
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
@@ -1144,6 +1177,60 @@
     </div>
   </div>
 
+  <!-- MODAL: MARATON POS PRO ABONELİK -->
+  <div id="subscriptionModal" class="fixed inset-0 z-[65] hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-6 py-5 text-white relative">
+        <button type="button" id="closeSubModalBtn" class="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-white rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold mb-2">
+          <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+          <span id="subModalBadge">7 Günlük Ücretsiz Deneme</span>
+        </div>
+        <h3 class="text-xl font-extrabold text-white">Maraton POS Pro</h3>
+        <p class="text-xs text-slate-300 mt-1" id="subModalSubtitle">Menü, stok, maliyet, net kâr grafikleri ve otomatik gün sonu e-posta raporlarına kesintisiz devam edin.</p>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3" id="subPlanCards">
+          <button type="button" data-plan="maraton_pro_aylik" class="sub-plan-btn text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-amber-400 transition">
+            <div class="text-xs font-bold text-slate-500">Aylık Plan</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-1">₺249</div>
+            <div class="text-[11px] text-slate-500">Aylık yenilenir</div>
+          </button>
+          <button type="button" data-plan="maraton_pro_yillik" class="sub-plan-btn text-left p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-50/70 transition relative">
+            <span class="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-extrabold">2 Ay Hediye</span>
+            <div class="text-xs font-bold text-amber-900">Yıllık Plan</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-1">₺2.490</div>
+            <div class="text-[11px] text-amber-800 font-semibold">Aylık ~₺207'ye gelir</div>
+          </button>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2 text-xs text-slate-700">
+          <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>Menü, Fiyat ve Kategori Yönetimi</span></div>
+          <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>Stok Takibi, Maliyet ve Kritik Stok Uyarıları</span></div>
+          <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>Alış/Satış, Net Kâr Grafikleri ve Günlük Detay</span></div>
+          <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>Otomatik Gün Sonu E-posta Raporu &amp; Gece Cirosu</span></div>
+        </div>
+
+        <p class="text-[11px] text-slate-500 text-center">
+          Not: <strong>Masalar &amp; Sipariş</strong> ve <strong>Kasa Kapatma</strong> ekranları deneme süresi bitse bile her zaman açık kalır.
+        </p>
+
+        <div class="space-y-2">
+          <button type="button" id="subscribeProBtn" class="w-full py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white text-sm font-extrabold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Google Play ile Abone Ol</span>
+          </button>
+          <button type="button" id="restorePurchasesBtn" class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+            Önceki Satın Alımı Geri Yükle
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-[80] space-y-2 pointer-events-none"></div>
 
@@ -1157,6 +1244,15 @@
       firebaseRtdbUrl: 'https://maraton-adisyon-sistemi-default-rtdb.europe-west1.firebasedatabase.app',
       firebaseApiKey: 'AIzaSyDmZbTR8TA6yK-RtykBZiD60nsAl-jUykM',
       emailWebhookUrl: 'https://script.google.com/macros/s/AKfycby-WqOKtXNSc7Sj-nYXUMUVuMja5D1FmXKrnP2JAMURUARRbcv4VRLNgzWfQim2puqR/exec'
+    };
+
+    const APP_BILLING_CONFIG = {
+      trialDays: 7,
+      monthlyProductId: 'maraton_pro_aylik',
+      yearlyProductId: 'maraton_pro_yillik',
+      monthlyPriceText: '₺249 / ay',
+      yearlyPriceText: '₺2.490 / yıl',
+      revenueCatAndroidApiKey: '' // Play Console + RevenueCat kurulumu sonrası eklenecek
     };
 
     const TENANTS_STORAGE_KEY = 'kafe_saas_tenants_v1';
@@ -1306,6 +1402,16 @@
       s.dayCutoffHour = Number.isFinite(Number(s.dayCutoffHour)) ? Math.max(0, Math.min(5, parseInt(s.dayCutoffHour, 10))) : 0;
       if (!s.emailSettings || typeof s.emailSettings !== 'object') {
         s.emailSettings = { enabled: false, recipient: '', time: '23:59', lastSentDate: '' };
+      }
+      if (!s.subscription || typeof s.subscription !== 'object') {
+        const nowTs = Date.now();
+        s.subscription = {
+          status: 'trial',
+          trialStartedAt: nowTs,
+          trialEndsAt: nowTs + (APP_BILLING_CONFIG.trialDays * 24 * 60 * 60 * 1000),
+          activePlanId: null,
+          expiresAt: null
+        };
       }
       if (!Array.isArray(s.tables)) s.tables = [];
       if (!Array.isArray(s.menu)) s.menu = [];
@@ -1631,6 +1737,39 @@
       return { active: true, elapsedMinutes, fee, durationText, startTimeText, rate };
     }
 
+    function getSubscriptionStatus() {
+      if (!state || !state.subscription) {
+        return { active: true, isTrial: true, daysLeft: APP_BILLING_CONFIG.trialDays, label: '7 Gün Deneme' };
+      }
+      const sub = state.subscription;
+      const now = Date.now();
+      if (sub.status === 'active' && (!sub.expiresAt || now < Number(sub.expiresAt))) {
+        return { active: true, isTrial: false, daysLeft: null, label: 'Pro Abonelik Aktif' };
+      }
+      const trialEnd = Number(sub.trialEndsAt) || 0;
+      if (now < trialEnd) {
+        const daysLeft = Math.max(1, Math.ceil((trialEnd - now) / (24 * 60 * 60 * 1000)));
+        return { active: true, isTrial: true, daysLeft, label: `Deneme: ${daysLeft} gün kaldı` };
+      }
+      return { active: false, isTrial: false, daysLeft: 0, label: 'Deneme Süresi Doldu' };
+    }
+
+    let selectedSubPlanId = APP_BILLING_CONFIG.yearlyProductId;
+
+    function openSubscriptionModal(reasonText) {
+      const subStatus = getSubscriptionStatus();
+      document.getElementById('subModalBadge').textContent = subStatus.label;
+      if (reasonText) {
+        document.getElementById('subModalSubtitle').textContent = reasonText;
+      } else if (!subStatus.active) {
+        document.getElementById('subModalSubtitle').textContent = '7 günlük ücretsiz denemeniz sona erdi. Sipariş alma ve kasa kapatma açık kalmaya devam eder; bu bölüme erişmek için Pro aboneliğe geçin.';
+      } else {
+        document.getElementById('subModalSubtitle').textContent = 'Menü, stok, maliyet, net kâr grafikleri ve otomatik gün sonu e-posta raporlarına kesintisiz devam edin.';
+      }
+      document.getElementById('subscriptionModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
     function applyRoleUI() {
       const isOwner = userRole === 'owner';
       document.getElementById('currentRoleLabel').textContent = isOwner ? 'Patron' : 'Garson';
@@ -1643,8 +1782,14 @@
       document.getElementById('mobileOwnerStats').classList.toggle('hidden', !isOwner);
       document.getElementById('openBackupModalBtn').classList.toggle('hidden', !isOwner);
 
+      const subStatus = getSubscriptionStatus();
       document.querySelectorAll('.owner-only-tab, .owner-only-el').forEach(el => {
         el.classList.toggle('hidden', !isOwner);
+      });
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+        const t = btn.dataset.tab;
+        const isLocked = isOwner && !subStatus.active && t !== 'tables' && t !== 'pending';
+        btn.classList.toggle('opacity-70', isLocked);
       });
 
       if (!isOwner && activeTab !== 'tables' && activeTab !== 'pending') {
@@ -1754,6 +1899,10 @@
       if (!state) return;
       if (userRole !== 'owner' && tabName !== 'tables' && tabName !== 'pending') {
         tabName = 'tables';
+      }
+      if (userRole === 'owner' && tabName !== 'tables' && tabName !== 'pending' && !getSubscriptionStatus().active) {
+        openSubscriptionModal('7 günlük deneme süreniz doldu. Sipariş alma ve kasa kapatma açık; menü, stok, kâr ve raporlar için Maraton POS Pro gereklidir.');
+        return;
       }
       activeTab = tabName;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
@@ -2948,7 +3097,7 @@
       const newBiz = createBusinessState({ businessCode, bizName, ownerPin, waiterPasscode, tableCount, hourlyRate, useSampleMenu });
       enterBusiness(newBiz, 'owner');
       if (getCloudEndpoint(businessCode)) await pushToCloud();
-      showToast(`${bizName} kuruldu! Kod: ${businessCode}`);
+      showToast(`${bizName} kuruldu! 7 günlük ücretsiz denemeniz başladı (Kod: ${businessCode}).`);
     });
 
     document.getElementById('joinBusinessForm').addEventListener('submit', async e => {
@@ -3241,6 +3390,8 @@
       document.getElementById('bizNameInput').value = state.bizName || '';
       document.getElementById('defaultHourlyRateInput').value = state.defaultHourlyRate || 120;
       document.getElementById('dayCutoffHourSelect').value = String(state.dayCutoffHour || 0);
+      const subSt = getSubscriptionStatus();
+      document.getElementById('settingsSubStatusText').textContent = subSt.label;
       document.getElementById('newOwnerPinInput').value = state.ownerPin || '1234';
       document.getElementById('newWaiterPassInput').value = state.waiterPasscode || '5678';
       const es = state.emailSettings || {};
@@ -3532,6 +3683,88 @@
         }
       }, 15000);
     }
+
+    document.getElementById('closeSubModalBtn').addEventListener('click', () => {
+      document.getElementById('subscriptionModal').classList.add('hidden');
+    });
+    document.getElementById('openSubFromSettingsBtn').addEventListener('click', () => {
+      document.getElementById('backupModal').classList.add('hidden');
+      openSubscriptionModal();
+    });
+    document.querySelectorAll('.sub-plan-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedSubPlanId = btn.dataset.plan;
+        document.querySelectorAll('.sub-plan-btn').forEach(b => {
+          const isSel = b.dataset.plan === selectedSubPlanId;
+          b.classList.toggle('border-amber-500', isSel);
+          b.classList.toggle('bg-amber-50/70', isSel);
+          b.classList.toggle('border-slate-200', !isSel);
+        });
+      });
+    });
+
+    async function handleProPurchase() {
+      const Purchases = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases;
+      if (!Purchases || !APP_BILLING_CONFIG.revenueCatAndroidApiKey) {
+        showToast('Google Play ödeme bağlantısı Play Console ürün kurulumundan sonra aktif edilecektir.', 'warning');
+        return;
+      }
+      try {
+        await Purchases.configure({ apiKey: APP_BILLING_CONFIG.revenueCatAndroidApiKey, appUserID: state.businessCode });
+        const offerings = await Purchases.getOfferings();
+        const pkg = offerings && offerings.current && offerings.current.availablePackages
+          ? offerings.current.availablePackages.find(p => p.product && p.product.identifier === selectedSubPlanId) || offerings.current.availablePackages[0]
+          : null;
+        if (!pkg) {
+          showToast('Abonelik paketi Play Store üzerinde bulunamadı.', 'error');
+          return;
+        }
+        const res = await Purchases.purchasePackage({ aPackage: pkg });
+        if (res && res.customerInfo && res.customerInfo.entitlements && Object.keys(res.customerInfo.entitlements.active || {}).length > 0) {
+          state.subscription = {
+            status: 'active',
+            trialStartedAt: state.subscription.trialStartedAt || Date.now(),
+            trialEndsAt: state.subscription.trialEndsAt || Date.now(),
+            activePlanId: selectedSubPlanId,
+            expiresAt: null
+          };
+          saveState();
+          applyRoleUI();
+          document.getElementById('subscriptionModal').classList.add('hidden');
+          showToast('Maraton POS Pro aboneliğiniz aktif edildi!');
+        }
+      } catch (err) {
+        if (!err || !err.userCancelled) {
+          showToast('Ödeme işlemi tamamlanamadı.', 'error');
+        }
+      }
+    }
+
+    async function handleRestorePurchases() {
+      const Purchases = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases;
+      if (!Purchases || !APP_BILLING_CONFIG.revenueCatAndroidApiKey) {
+        showToast('Google Play abonelik geri yükleme Play Console ürün kurulumundan sonra aktif olur.', 'warning');
+        return;
+      }
+      try {
+        await Purchases.configure({ apiKey: APP_BILLING_CONFIG.revenueCatAndroidApiKey, appUserID: state.businessCode });
+        const res = await Purchases.restorePurchases();
+        if (res && res.customerInfo && res.customerInfo.entitlements && Object.keys(res.customerInfo.entitlements.active || {}).length > 0) {
+          state.subscription.status = 'active';
+          saveState();
+          applyRoleUI();
+          document.getElementById('subscriptionModal').classList.add('hidden');
+          showToast('Aboneliğiniz başarıyla geri yüklendi!');
+        } else {
+          showToast('Aktif abonelik bulunamadı.', 'warning');
+        }
+      } catch (e) {
+        showToast('Abonelik geri yüklenemedi.', 'error');
+      }
+    }
+
+    document.getElementById('subscribeProBtn').addEventListener('click', handleProPurchase);
+    document.getElementById('restorePurchasesBtn').addEventListener('click', handleRestorePurchases);
 
     initApp();
 
