@@ -36,7 +36,7 @@ jobs:
 
       - name: Sürüm Kodunu ve minSdk (24) Güncelle
         run: |
-          python3 -c "import re,os; p='android/app/build.gradle'; t=open(p).read(); n='${{ github.run_number }}'; t=re.sub(r'versionCode\s+\d+', f'versionCode {n}', t, count=1); t=re.sub(r'versionName\s+\"[^\"]+\"', f'versionName \"1.0.{n}\"', t, count=1); open(p,'w').write(t); v='android/variables.gradle'; os.path.exists(v) and open(v,'w').write(re.sub(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 24', open(v).read()))"
+          python3 -c "import re,os; p='android/app/build.gradle'; t=open(p).read(); n='${{ github.run_number }}'; t=re.sub(r'versionCode\s+\d+', f'versionCode {n}', t, count=1); t=re.sub(r'versionName\s+\"[^\"]+\"', f'versionName \"1.0.{n}\"', t, count=1); open(p,'w').write(t); v='android/variables.gradle'; vt=open(v).read() if os.path.exists(v) else ''; vt and open(v,'w').write(re.sub(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 24', vt))"
 
       - name: APK ve AAB Derle
         run: |
