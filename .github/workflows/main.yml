@@ -34,15 +34,15 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Sürüm Kodunu ve minSdk (24) Güncelle
+      - name: Sürüm Kodunu, minSdk (24) ve targetSdk (36) Güncelle
         run: |
-          python3 -c "import re,os; p='android/app/build.gradle'; t=open(p).read(); n='${{ github.run_number }}'; t=re.sub(r'versionCode\s+\d+', f'versionCode {n}', t, count=1); t=re.sub(r'versionName\s+\"[^\"]+\"', f'versionName \"1.0.{n}\"', t, count=1); open(p,'w').write(t); v='android/variables.gradle'; vt=open(v).read() if os.path.exists(v) else ''; vt and open(v,'w').write(re.sub(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 24', vt))"
+          python3 -c "import re,os; p='android/app/build.gradle'; t=open(p).read(); n='${{ github.run_number }}'; t=re.sub(r'versionCode\s+\d+', f'versionCode {n}', t, count=1); t=re.sub(r'versionName\s+\"[^\"]+\"', f'versionName \"1.0.{n}\"', t, count=1); open(p,'w').write(t); v='android/variables.gradle'; vt=open(v).read() if os.path.exists(v) else ''; vt=re.sub(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 24', vt); vt=re.sub(r'compileSdkVersion\s*=\s*\d+', 'compileSdkVersion = 36', vt); vt=re.sub(r'targetSdkVersion\s*=\s*\d+', 'targetSdkVersion = 36', vt); vt and open(v,'w').write(vt)"
 
       - name: APK ve AAB Derle
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug bundleRelease
+          ./gradlew assembleDebug bundleRelease -Pandroid.suppressUnsupportedCompileSdk=36
 
       - name: AAB Dosyasını İmzala
         env:
