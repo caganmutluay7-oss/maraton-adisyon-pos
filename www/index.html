@@ -21,6 +21,8 @@
       right: 0;
       bottom: 0;
       left: 0;
+      width: 100vw;
+      height: 100vh;
       z-index: 99999;
       background: radial-gradient(circle at 50% 42%, #1d293a 0%, #121a25 65%, #0b1017 100%);
       display: flex;
@@ -3498,12 +3500,11 @@
         showToast('Otomatik gönderim için geçerli bir e-posta adresi girin.', 'error');
         return;
       }
-      state.emailSettings = {
-        ...(state.emailSettings || {}),
-        enabled,
-        recipient,
-        time
-      };
+      state.emailSettings = Object.assign({}, state.emailSettings || {}, {
+        enabled: enabled,
+        recipient: recipient,
+        time: time
+      });
       saveState();
       showToast('E-posta rapor ayarları kaydedildi.');
     });
@@ -3664,6 +3665,13 @@
 
     // --- INITIALIZE ---
     async function initApp() {
+      try {
+        var StatusBar = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar;
+        if (StatusBar) {
+          if (StatusBar.setOverlaysWebView) StatusBar.setOverlaysWebView({ overlay: false }).catch(function () {});
+          if (StatusBar.setBackgroundColor) StatusBar.setBackgroundColor({ color: '#121a25' }).catch(function () {});
+        }
+      } catch (e) {}
 
       if (currentSession && currentSession.businessCode) {
         let loaded = getLocalTenant(currentSession.businessCode);
