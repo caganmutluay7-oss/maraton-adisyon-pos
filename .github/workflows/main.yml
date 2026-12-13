@@ -23,6 +23,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Tailwind CSS Statik Derle
+        run: |
+          npx -y tailwindcss@3.4.17 --content www/index.html -o www/tailwind.css --minify
+          python3 - << 'PYEOF'
+          html = open('www/index.html', 'r', encoding='utf-8').read()
+          css = open('www/tailwind.css', 'r', encoding='utf-8').read()
+          html = html.replace('<script src="https://cdn.tailwindcss.com/3.4.17"></script>', f'<style>{css}</style>')
+          open('www/index.html', 'w', encoding='utf-8').write(html)
+          PYEOF
+
       - name: Bağımlılıkları Kur, İkonları Üret ve Android Ekle
         run: |
           npm install
@@ -34,9 +44,29 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Sürüm Kodunu, minSdk (24) ve targetSdk (36) Güncelle
+      - name: Sürüm Kodunu ve SDK Seviyelerini Güncelle
         run: |
-          python3 -c "import re,os; p='android/app/build.gradle'; t=open(p).read(); n='${{ github.run_number }}'; t=re.sub(r'versionCode\s+\d+', f'versionCode {n}', t, count=1); t=re.sub(r'versionName\s+\"[^\"]+\"', f'versionName \"1.0.{n}\"', t, count=1); open(p,'w').write(t); v='android/variables.gradle'; vt=open(v).read() if os.path.exists(v) else ''; vt=re.sub(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 24', vt); vt=re.sub(r'compileSdkVersion\s*=\s*\d+', 'compileSdkVersion = 36', vt); vt=re.sub(r'targetSdkVersion\s*=\s*\d+', 'targetSdkVersion = 36', vt); vt and open(v,'w').write(vt)"
+          python3 - << 'PYEOF'
+          import re
+          path = "android/app/build.gradle"
+          with open(path, "r", encoding="utf-8") as f:
+              text = f.read()
+          run_num = int("${{ github.run_number }}")
+          text = re.sub(r"versionCode\s+\d+", f"versionCode {run_num}", text, count=1)
+          text = re.sub(r'versionName\s+"[^"]+"', f'versionName "1.0.{run_num}"', text, count=1)
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(text)
+
+          vpath = "android/variables.gradle"
+          with open(vpath, "r", encoding="utf-8") as f:
+              vt = f.read()
+          vt = re.sub(r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", vt)
+          vt = re.sub(r"compileSdkVersion\s*=\s*\d+", "compileSdkVersion = 36", vt)
+          vt = re.sub(r"targetSdkVersion\s*=\s*\d+", "targetSdkVersion = 36", vt)
+          with open(vpath, "w", encoding="utf-8") as f:
+              f.write(vt)
+          print(f"Updated versionCode={run_num}, versionName=1.0.{run_num}, minSdk=24, targetSdk=36")
+          PYEOF
 
       - name: APK ve AAB Derle
         run: |
@@ -51,7 +81,12 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            python3 -c "import base64,os,re; open('release.jks','wb').write(base64.b64decode(re.sub(r'\s+','',os.environ['KEYSTORE_BASE64'])))"
+            python3 - << 'PYEOF'
+          import base64, os, re
+          raw = re.sub(r"\s+", "", os.environ["KEYSTORE_BASE64"])
+          with open("release.jks", "wb") as f:
+              f.write(base64.b64decode(raw))
+          PYEOF
             jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
               -keystore release.jks \
               -storepass "$KEYSTORE_PASSWORD" \
@@ -61,7 +96,7 @@ jobs:
             jarsigner -verify -verbose android/app/build/outputs/bundle/release/app-release.aab
             rm -f release.jks
           else
-            echo "Keystore secret tanımlı değil."
+            echo "Keystore secret tanımlı değil, imzasız geçiliyor."
           fi
 
       - name: APK Dosyasını Yükle (Tablete Kurulum İçin)
