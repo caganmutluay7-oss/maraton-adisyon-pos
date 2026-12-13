@@ -27,9 +27,11 @@ jobs:
         run: |
           npx -y tailwindcss@3.4.17 --content www/index.html -o www/tailwind.css --minify
           python3 - << 'PYEOF'
+          import re
           html = open('www/index.html', 'r', encoding='utf-8').read()
           css = open('www/tailwind.css', 'r', encoding='utf-8').read()
-          html = html.replace('<script src="https://cdn.tailwindcss.com/3.4.17"></script>', f'<style>{css}</style>')
+          html, count = re.subn(r'<script[^>]*cdn\.tailwindcss\.com[^>]*></script>', lambda m: f'<style>{css}</style>', html, count=1)
+          print(f'Tailwind CSS inlined: {count} replacement, {len(css)} bytes')
           open('www/index.html', 'w', encoding='utf-8').write(html)
           PYEOF
 
@@ -44,7 +46,7 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Sürüm Kodunu ve SDK Seviyelerini Güncelle
+      - name: Sürüm Kodunu, SDK Seviyelerini ve Durum Çubuğunu Güncelle
         run: |
           python3 - << 'PYEOF'
           import re
@@ -65,6 +67,18 @@ jobs:
           vt = re.sub(r"targetSdkVersion\s*=\s*\d+", "targetSdkVersion = 36", vt)
           with open(vpath, "w", encoding="utf-8") as f:
               f.write(vt)
+
+          spath = "android/app/src/main/res/values/styles.xml"
+          with open(spath, "r", encoding="utf-8") as f:
+              st = f.read()
+          if "windowOptOutEdgeToEdgeEnforcement" not in st:
+              st = re.sub(
+                  r'(<style[^>]*name="AppTheme[^"]*"[^>]*>)',
+                  r'\1\n        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>',
+                  st
+              )
+              with open(spath, "w", encoding="utf-8") as f:
+                  f.write(st)
           print(f"Updated versionCode={run_num}, versionName=1.0.{run_num}, minSdk=24, targetSdk=36")
           PYEOF
 
