@@ -46,7 +46,7 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Sürüm Kodunu, SDK Seviyelerini ve Durum Çubuğunu Güncelle
+      - name: Sürüm Kodunu, SDK Seviyelerini ve Güvenli Ekran Alanını Ayarla
         run: |
           python3 - << 'PYEOF'
           import re
@@ -68,18 +68,43 @@ jobs:
           with open(vpath, "w", encoding="utf-8") as f:
               f.write(vt)
 
-          spath = "android/app/src/main/res/values/styles.xml"
-          with open(spath, "r", encoding="utf-8") as f:
-              st = f.read()
-          if "windowOptOutEdgeToEdgeEnforcement" not in st:
-              st = re.sub(
-                  r'(<style[^>]*name="AppTheme[^"]*"[^>]*>)',
-                  r'\1\n        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>',
-                  st
-              )
-              with open(spath, "w", encoding="utf-8") as f:
-                  f.write(st)
-          print(f"Updated versionCode={run_num}, versionName=1.0.{run_num}, minSdk=24, targetSdk=36")
+          main_act = "android/app/src/main/java/com/maraton/adisyonpos/MainActivity.java"
+          java_code = '''package com.maraton.adisyonpos;
+
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.view.View;
+          import androidx.core.graphics.Insets;
+          import androidx.core.view.ViewCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().setStatusBarColor(Color.parseColor("#F8FAFC"));
+                  getWindow().setNavigationBarColor(Color.parseColor("#F8FAFC"));
+                  WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
+                  controller.setAppearanceLightStatusBars(true);
+                  controller.setAppearanceLightNavigationBars(true);
+
+                  View rootView = findViewById(android.R.id.content);
+                  rootView.setBackgroundColor(Color.parseColor("#F8FAFC"));
+                  ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
+                      Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+                      v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                      return WindowInsetsCompat.CONSUMED;
+                  });
+              }
+          }
+          '''
+          import textwrap
+          with open(main_act, "w", encoding="utf-8") as f:
+              f.write(textwrap.dedent(java_code))
+
+          print(f"Updated versionCode={run_num}, versionName=1.0.{run_num}, minSdk=24, targetSdk=36 + SafeArea")
           PYEOF
 
       - name: APK ve AAB Derle
