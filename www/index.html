@@ -1151,9 +1151,19 @@
               <button type="button" id="verifyChangeEmailBtn" class="w-full sm:w-auto px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shrink-0">Doğrula ve Değiştir</button>
             </div>
             <p class="text-[10px] text-amber-800 leading-relaxed">Yeni mail adresinize gönderilen doğrulama kodu onaylanmadan değişiklik yapılmaz.</p>
+            <div class="pt-1 border-t border-amber-200/70 space-y-2">
+              <button type="button" id="viewEmailBusinessesBtn" class="w-full py-2 px-3 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5">
+                <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                <span id="viewEmailBusinessesBtnText">Mevcut Mail Adresindeki İşletmeleri Gör</span>
+              </button>
+              <div id="accountEmailBusinessesWrap" class="hidden space-y-2"></div>
+            </div>
           </div>
 
-          <div class="border-t border-slate-100 pt-3">
+          <div class="border-t border-slate-100 pt-3 space-y-2">
+            <button type="button" id="openDeleteBusinessModalBtn" class="w-full py-2.5 px-3 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition">
+              Bu İşletmeyi Kapat ve Verileri Sil
+            </button>
             <button type="button" id="logoutBusinessBtn" class="w-full py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition">
               İşletmeden Çıkış Yap (Başka İşletme Seç)
             </button>
@@ -1180,6 +1190,32 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: İŞLETMEYİ KAPAT VE VERİLERİ SİL ONAYI -->
+  <div id="deleteBusinessConfirmModal" class="fixed top-0 right-0 bottom-0 left-0 z-[60] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">İşletmeyi Kapat ve Verileri Sil</h3>
+          <p class="text-xs font-semibold text-rose-700 mt-0.5" id="deleteBizTargetName"></p>
+        </div>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed bg-rose-50 border border-rose-200 rounded-2xl p-3">
+        Bu işlemi onaylarsanız <strong>yalnızca şu an açık olan bu işletme</strong> kalıcı olarak kapatılır; tüm masa, menü, ciro ve geçmiş verileriniz tamamen silinir ve e-posta bağlantısı kaldırılır. <strong>Bu işlem geri alınamaz.</strong> Aynı mail adresine kayıtlı diğer işletmeleriniz bu işlemden etkilenmez.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button type="button" id="cancelDeleteBusinessBtn" class="w-full sm:flex-1 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition">
+          İşlemi İptal Et
+        </button>
+        <button type="button" id="confirmDeleteBusinessBtn" class="w-full sm:flex-1 py-2.5 px-3 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition">
+          Onayla ve Sil
+        </button>
       </div>
     </div>
   </div>
@@ -1410,12 +1446,23 @@
       }
     }
 
-    function getEmailIndexEndpoint(emailKey, code, authToken) {
-      var base = (APP_CLOUD_CONFIG.firebaseRtdbUrl || '').trim().replace(/\/+$/, '');
-      if (!base || !emailKey) return null;
-      var suffix = code ? '/' + encodeURIComponent(code.toUpperCase()) : '';
-      var url = base + '/emailIndex/' + encodeURIComponent(emailKey) + suffix + '.json';
-      return authToken ? (url + '?auth=' + encodeURIComponent(authToken)) : url;
+    var syncedEmailIndexMap = {};
+
+    function getEmailIndexEndpoint(emailKey, authToken) {
+      if (!emailKey) return '';
+      return getCloudEndpoint('EMAIL_' + emailKey, authToken || '');
+    }
+
+    async function fetchWithAuthRetry(urlBuilder, options) {
+      var token = await ensureFirebaseAuthToken(false);
+      var url = urlBuilder(token);
+      if (!url) return null;
+      var res = await fetch(url, options);
+      if (res.status === 401 && APP_CLOUD_CONFIG.firebaseApiKey) {
+        var freshToken = await ensureFirebaseAuthToken(true);
+        res = await fetch(urlBuilder(freshToken), options);
+      }
+      return res;
     }
 
     function saveLocalEmailIndex(oldEmail, newEmail, code, bizName) {
@@ -1444,24 +1491,41 @@
       saveLocalEmailIndex(oldNorm, newNorm, upperCode, bizName);
       var base = (APP_CLOUD_CONFIG.firebaseRtdbUrl || '').trim();
       if (!base || !upperCode) return;
-      var token = await ensureFirebaseAuthToken(false);
+
       if (oldNorm && oldNorm !== newNorm) {
-        var delUrl = getEmailIndexEndpoint(encodeEmailKey(oldNorm), upperCode, token);
-        if (delUrl) {
-          try { await fetch(delUrl, { method: 'DELETE' }); } catch (e) {}
-        }
+        var oldKey = encodeEmailKey(oldNorm);
+        try {
+          var oldRes = await fetchWithAuthRetry(function (t) { return getEmailIndexEndpoint(oldKey, t); });
+          if (oldRes && oldRes.ok) {
+            var oldMap = await oldRes.json();
+            if (oldMap && typeof oldMap === 'object' && oldMap[upperCode]) {
+              delete oldMap[upperCode];
+              await fetchWithAuthRetry(
+                function (t) { return getEmailIndexEndpoint(oldKey, t); },
+                { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(oldMap) }
+              );
+            }
+          }
+        } catch (e) {}
       }
+
       if (newNorm) {
-        var putUrl = getEmailIndexEndpoint(encodeEmailKey(newNorm), upperCode, token);
-        if (putUrl) {
-          try {
-            await fetch(putUrl, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ businessCode: upperCode, bizName: bizName || upperCode, updatedAt: Date.now() })
-            });
-          } catch (e) {}
-        }
+        var newKey = encodeEmailKey(newNorm);
+        try {
+          var existingMap = {};
+          var getRes = await fetchWithAuthRetry(function (t) { return getEmailIndexEndpoint(newKey, t); });
+          if (getRes && getRes.ok) {
+            var parsed = await getRes.json();
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              existingMap = parsed;
+            }
+          }
+          existingMap[upperCode] = { businessCode: upperCode, bizName: bizName || upperCode, updatedAt: Date.now() };
+          await fetchWithAuthRetry(
+            function (t) { return getEmailIndexEndpoint(newKey, t); },
+            { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(existingMap) }
+          );
+        } catch (e) {}
       }
     }
 
@@ -1487,18 +1551,15 @@
 
       var base = (APP_CLOUD_CONFIG.firebaseRtdbUrl || '').trim();
       if (base) {
+        var emailKey = encodeEmailKey(clean);
         try {
-          var token = await ensureFirebaseAuthToken(false);
-          var url = getEmailIndexEndpoint(encodeEmailKey(clean), '', token);
-          if (url) {
-            var res = await fetch(url);
-            if (res.ok) {
-              var remoteIdx = await res.json();
-              if (remoteIdx && typeof remoteIdx === 'object') {
-                Object.keys(remoteIdx).forEach(function (c) {
-                  if (remoteIdx[c]) codesMap[c.toUpperCase()] = true;
-                });
-              }
+          var res = await fetchWithAuthRetry(function (t) { return getEmailIndexEndpoint(emailKey, t); });
+          if (res && res.ok) {
+            var remoteIdx = await res.json();
+            if (remoteIdx && typeof remoteIdx === 'object') {
+              Object.keys(remoteIdx).forEach(function (c) {
+                if (remoteIdx[c]) codesMap[c.toUpperCase()] = true;
+              });
             }
           }
         } catch (e) {}
@@ -1510,7 +1571,12 @@
         var code = codes[i];
         var biz = await fetchRemoteTenant(code);
         if (!biz) biz = getLocalTenant(code);
-        if (biz) results.push(biz);
+        if (biz) {
+          var bizEmail = normalizeEmail(biz.ownerEmail || (biz.emailSettings && biz.emailSettings.recipient) || '');
+          if (!bizEmail || bizEmail === clean) {
+            results.push(biz);
+          }
+        }
       }
       return results;
     }
@@ -1715,6 +1781,14 @@
       return found ? normalizeState(found) : null;
     }
 
+    function deleteLocalTenant(code) {
+      try {
+        const map = loadAllLocalTenants();
+        delete map[String(code || '').toUpperCase()];
+        localStorage.setItem(TENANTS_STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
     function loadSession() {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -1826,10 +1900,8 @@
     async function fetchRemoteTenant(code) {
       if (!getCloudEndpoint(code)) return null;
       try {
-        const token = await ensureFirebaseAuthToken(false);
-        const endpoint = getCloudEndpoint(code, token);
-        const res = await fetch(endpoint);
-        if (!res.ok) return null;
+        const res = await fetchWithAuthRetry(function (t) { return getCloudEndpoint(code, t); });
+        if (!res || !res.ok) return null;
         const data = await res.json();
         if (data && Array.isArray(data.menu) && Array.isArray(data.tables)) {
           return normalizeState(data);
@@ -1865,6 +1937,13 @@
           if (forceApply || (normRemote.updatedAt && normRemote.updatedAt > (state.updatedAt || 0) && normRemote.updatedBy !== DEVICE_ID)) {
             state = normRemote;
             saveLocalTenant(currentSession.businessCode, state);
+            if (state.ownerEmail && state.businessCode) {
+              var idxKey = state.businessCode + '|' + normalizeEmail(state.ownerEmail) + '|' + (state.bizName || '');
+              if (!syncedEmailIndexMap[idxKey]) {
+                syncedEmailIndexMap[idxKey] = true;
+                syncEmailIndex('', state.ownerEmail, state.businessCode, state.bizName);
+              }
+            }
             renderHeaderStats();
             if (activeTableId) renderTableModal();
             switchTab(activeTab);
@@ -1958,6 +2037,13 @@
       applyRoleUI();
       switchTab('tables');
       startCloudSync();
+      if (state.ownerEmail && state.businessCode) {
+        var idxKey = state.businessCode + '|' + normalizeEmail(state.ownerEmail) + '|' + (state.bizName || '');
+        if (!syncedEmailIndexMap[idxKey]) {
+          syncedEmailIndexMap[idxKey] = true;
+          syncEmailIndex('', state.ownerEmail, state.businessCode, state.bizName);
+        }
+      }
     }
 
     function getTableHourlyInfo(table) {
@@ -3414,6 +3500,7 @@
 
       const businessCode = generateBusinessCode();
       const newBiz = createBusinessState({ businessCode, bizName, ownerEmail, ownerPin, waiterPasscode, tableCount, hourlyRate, useSampleMenu });
+      syncedEmailIndexMap[businessCode + '|' + normalizeEmail(ownerEmail) + '|' + (bizName || '')] = true;
       enterBusiness(newBiz, 'owner');
       if (getCloudEndpoint(businessCode)) await pushToCloud();
       await syncEmailIndex('', ownerEmail, businessCode, bizName);
@@ -3914,6 +4001,8 @@
       document.getElementById('changeOwnerEmailInput').value = '';
       document.getElementById('changeEmailOtpInput').value = '';
       document.getElementById('changeEmailOtpWrap').classList.add('hidden');
+      document.getElementById('accountEmailBusinessesWrap').classList.add('hidden');
+      document.getElementById('accountEmailBusinessesWrap').innerHTML = '';
       pendingChangeEmailOtp = null;
       const es = state.emailSettings || {};
       document.getElementById('autoEmailEnabledInput').checked = !!es.enabled;
@@ -4217,6 +4306,103 @@
       document.getElementById('backupModal').classList.add('hidden');
       showToast('Örnek verilere sıfırlandı.');
     });
+    document.getElementById('viewEmailBusinessesBtn').addEventListener('click', async function () {
+      var email = normalizeEmail(state && state.ownerEmail);
+      var wrap = document.getElementById('accountEmailBusinessesWrap');
+      if (!email) {
+        showToast('Bu işletmeye tanımlı bir Gmail adresi bulunmuyor.', 'error');
+        return;
+      }
+      var btn = this;
+      var btnText = document.getElementById('viewEmailBusinessesBtnText');
+      btn.disabled = true;
+      btnText.textContent = 'İşletmeler Yükleniyor...';
+      try {
+        var list = await fetchBusinessesByEmail(email);
+        if (!list.length) {
+          wrap.innerHTML = '<div class="text-[11px] text-amber-800 bg-white/80 border border-amber-200 rounded-xl p-2.5 text-center">Bu mail adresine kayıtlı işletme bulunamadı.</div>';
+          wrap.classList.remove('hidden');
+          return;
+        }
+        wrap.innerHTML = list.map(function (b, idx) {
+          var isCurrent = state && b.businessCode === state.businessCode;
+          return '<div class="p-2.5 rounded-xl bg-white border border-amber-200 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="text-xs font-bold text-slate-900 truncate">' + escapeHTML(b.bizName || 'İşletme') + '</div>' +
+              '<div class="text-[11px] font-semibold text-amber-800">Kod: ' + escapeHTML(b.businessCode) + '</div>' +
+            '</div>' +
+            (isCurrent
+              ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold shrink-0">Şu An Açık</span>'
+              : '<button type="button" data-account-switch-idx="' + idx + '" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shrink-0 transition">Geçiş Yap</button>') +
+          '</div>';
+        }).join('');
+        wrap.querySelectorAll('button[data-account-switch-idx]').forEach(function (switchBtn) {
+          switchBtn.addEventListener('click', function () {
+            var chosen = list[parseInt(switchBtn.dataset.accountSwitchIdx, 10)];
+            if (!chosen) return;
+            document.getElementById('backupModal').classList.add('hidden');
+            enterBusiness(chosen, 'owner');
+            showToast((chosen.bizName || chosen.businessCode) + ' işletmesine geçiş yapıldı.');
+          });
+        });
+        wrap.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Mevcut Mail Adresindeki İşletmeleri Gör';
+      }
+    });
+
+    document.getElementById('openDeleteBusinessModalBtn').addEventListener('click', function () {
+      if (!state) return;
+      document.getElementById('deleteBizTargetName').textContent = (state.bizName || 'İşletme') + ' (' + state.businessCode + ')';
+      document.getElementById('deleteBusinessConfirmModal').classList.remove('hidden');
+      if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+    });
+
+    document.getElementById('cancelDeleteBusinessBtn').addEventListener('click', function () {
+      document.getElementById('deleteBusinessConfirmModal').classList.add('hidden');
+    });
+
+    document.getElementById('confirmDeleteBusinessBtn').addEventListener('click', async function () {
+      if (!state || !state.businessCode) return;
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = 'Siliniyor...';
+      try {
+        var targetCode = state.businessCode;
+        var targetEmail = state.ownerEmail || '';
+        if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+
+        deleteLocalTenant(targetCode);
+        Object.keys(syncedEmailIndexMap).forEach(function (k) {
+          if (k.indexOf(targetCode + '|') === 0) delete syncedEmailIndexMap[k];
+        });
+
+        if (targetEmail) {
+          await syncEmailIndex(targetEmail, '', targetCode, '');
+        }
+        if (getCloudEndpoint(targetCode)) {
+          try {
+            await fetchWithAuthRetry(
+              function (t) { return getCloudEndpoint(targetCode, t); },
+              { method: 'DELETE' }
+            );
+          } catch (e) {}
+        }
+
+        currentSession = null;
+        state = null;
+        saveSession(null);
+        document.getElementById('deleteBusinessConfirmModal').classList.add('hidden');
+        document.getElementById('backupModal').classList.add('hidden');
+        showOnboarding('create');
+        showToast('İşletme kalıcı olarak kapatıldı ve verileri silindi.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Onayla ve Sil';
+      }
+    });
+
     document.getElementById('logoutBusinessBtn').addEventListener('click', () => {
       document.getElementById('backupModal').classList.add('hidden');
       if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
