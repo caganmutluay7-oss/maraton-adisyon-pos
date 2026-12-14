@@ -193,6 +193,12 @@
           <input type="text" id="obBizName" required placeholder="Örn: Keyif Kafe &amp; Bistro" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
         </div>
 
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Patron Gmail / E-posta Adresi</label>
+          <input type="email" id="obOwnerEmail" required placeholder="Örn: adiniz@gmail.com" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <p class="text-[10px] text-slate-500 mt-1">İşletme kodunuz bu mail ile eşlenir; kod veya şifrenizi unutursanız kurtarma için kullanılır.</p>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Patron PIN</label>
@@ -212,7 +218,16 @@
           </select>
         </div>
 
-        <div class="bg-slate-900 text-white rounded-2xl p-3.5 space-y-2 border border-slate-800">
+        <div id="obOtpSection" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-xs font-bold text-amber-900">E-posta Doğrulama Kodu</div>
+          <p class="text-[11px] text-amber-800" id="obOtpHint">E-posta adresinize gönderilen 6 haneli doğrulama kodunu girin.</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="obEmailOtpInput" inputmode="numeric" maxlength="6" placeholder="6 haneli kod" class="w-full min-w-0 sm:flex-1 px-3 py-2 bg-white border border-amber-300 rounded-xl text-sm font-bold tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="button" id="obResendOtpBtn" class="w-full sm:w-auto px-3 py-2 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold rounded-xl shrink-0">Tekrar Gönder</button>
+          </div>
+        </div>
+
+        <div id="onboardingProBanner" class="hidden bg-slate-900 text-white rounded-2xl p-3.5 space-y-2 border border-slate-800">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-amber-400 flex items-center gap-1.5">
               <i data-lucide="crown" class="w-3.5 h-3.5"></i> Maraton POS Pro — 7 Gün Ücretsiz
@@ -234,9 +249,9 @@
           </p>
         </div>
 
-        <button type="submit" class="w-full py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+        <button type="submit" id="obCreateSubmitBtn" class="w-full py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>7 Günlük Ücretsiz Denemeyi Başlat</span>
+          <span id="obCreateSubmitText">Doğrulama Kodu Gönder ve Kur</span>
         </button>
 
         <p class="text-[11px] text-slate-400 text-center pt-1">Otomatik 8 haneli İşletme Kodu üretilir; masaları içeriden ayarlayabilirsiniz.</p>
@@ -244,48 +259,104 @@
 
       <!-- Panel 2: Join Existing Business -->
       <form id="joinBusinessForm" class="p-6 space-y-4 hidden">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">İşletme Kodu</label>
-          <input type="text" id="obJoinCode" required placeholder="Örn: KFE8X4M2" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          <p class="text-[11px] text-slate-500 mt-1">İşletme sahibinin paylaştığı 8 haneli işletme kodunu girin.</p>
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="joinMethodCodeBtn" class="py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+            Kod &amp; Şifre ile Giriş
+          </button>
+          <button type="button" id="joinMethodGmailBtn" class="py-2 px-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+            Gmail ile Giriş Yap
+          </button>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Giriş Rolü</label>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="obJoinRole" value="waiter" checked class="sr-only peer" />
-              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-sky-600 peer-checked:bg-sky-50 text-center transition">
-                <div class="text-xs font-bold text-slate-900">Garson</div>
-                <div class="text-[10px] text-slate-500">Garson Şifresi ile</div>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="obJoinRole" value="owner" class="sr-only peer" />
-              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50 text-center transition">
-                <div class="text-xs font-bold text-slate-900">Patron</div>
-                <div class="text-[10px] text-slate-500">Patron PIN ile</div>
-              </div>
-            </label>
+        <div id="joinCodeModePanel" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">İşletme Kodu</label>
+            <input type="text" id="obJoinCode" placeholder="Örn: KFE8X4M2" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <p class="text-[11px] text-slate-500 mt-1">İşletme sahibinin paylaştığı 8 haneli işletme kodunu girin.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Giriş Rolü</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="obJoinRole" value="waiter" checked class="sr-only peer" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-sky-600 peer-checked:bg-sky-50 text-center transition">
+                  <div class="text-xs font-bold text-slate-900">Garson</div>
+                  <div class="text-[10px] text-slate-500">Garson Şifresi ile</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="obJoinRole" value="owner" class="sr-only peer" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-600 peer-checked:bg-amber-50 text-center transition">
+                  <div class="text-xs font-bold text-slate-900">Patron</div>
+                  <div class="text-[10px] text-slate-500">Patron PIN ile</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div id="obJoinWaiterPassWrap">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Garson Giriş Şifresi</label>
+            <input type="password" id="obJoinWaiterPass" placeholder="Garson şifresini girin" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+
+          <div id="obJoinPinWrap" class="hidden">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Patron PIN Kodu</label>
+            <input type="password" id="obJoinPin" inputmode="numeric" placeholder="Patron PIN kodunu girin" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div id="joinLockoutBanner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 text-center"></div>
+
+          <button type="submit" id="joinSubmitBtn" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>İşletmeye Bağlan</span>
+          </button>
+
+          <div class="text-center">
+            <button type="button" id="openForgotCredsBtn" class="text-xs font-semibold text-amber-700 hover:text-amber-800 underline underline-offset-2">
+              Kodumu veya Şifremi Unuttum
+            </button>
+          </div>
+
+          <div id="forgotCredsPanel" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
+            <div class="text-xs font-bold text-amber-900">İşletme Kodu ve Şifre Kurtarma</div>
+            <p class="text-[11px] text-amber-800">Kayıtlı Gmail adresinizi girin; işletme kodunuz ve şifreleriniz mailinize gönderilsin.</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="email" id="forgotEmailInput" placeholder="ornek@gmail.com" class="w-full min-w-0 sm:flex-1 px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <button type="button" id="sendForgotCredsBtn" class="w-full sm:w-auto px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shrink-0">Mail Gönder</button>
+            </div>
           </div>
         </div>
 
-        <div id="obJoinWaiterPassWrap">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Garson Giriş Şifresi</label>
-          <input type="password" id="obJoinWaiterPass" placeholder="Garson şifresini girin" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        <div id="joinGmailModePanel" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kayıtlı Patron Gmail / E-posta</label>
+            <input type="email" id="obJoinGmailInput" placeholder="ornek@gmail.com" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Patron PIN Kodu</label>
+            <input type="password" id="obJoinGmailPinInput" inputmode="numeric" placeholder="Patron PIN kodunu girin" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div id="obJoinGmailOtpWrap" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-bold text-amber-900">Mail Doğrulama Kodu</div>
+            <p class="text-[11px] text-amber-800">Gmail adresinize gelen 6 haneli kodu girin.</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="obJoinGmailOtpInput" inputmode="numeric" maxlength="6" placeholder="6 haneli kod" class="w-full min-w-0 sm:flex-1 px-3 py-2 bg-white border border-amber-300 rounded-xl text-sm font-bold tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <button type="button" id="obJoinGmailResendBtn" class="w-full sm:w-auto px-3 py-2 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold rounded-xl shrink-0">Tekrar Gönder</button>
+            </div>
+          </div>
+
+          <button type="button" id="obJoinGmailSubmitBtn" class="w-full py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="mail" class="w-4 h-4"></i>
+            <span id="obJoinGmailSubmitText">Doğrulama Kodu Gönder</span>
+          </button>
+
+          <div id="obMultiBizPicker" class="hidden pt-2 border-t border-slate-200 space-y-2">
+            <div class="text-xs font-bold text-slate-800">Bu maile bağlı birden fazla işletme bulundu. Hangisine girmek istersiniz?</div>
+            <div id="obMultiBizList" class="space-y-2"></div>
+          </div>
         </div>
-
-        <div id="obJoinPinWrap" class="hidden">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Patron PIN Kodu</label>
-          <input type="password" id="obJoinPin" inputmode="numeric" placeholder="Patron PIN kodunu girin" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-        </div>
-
-        <div id="joinLockoutBanner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 text-center"></div>
-
-        <button type="submit" id="joinSubmitBtn" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
-          <i data-lucide="log-in" class="w-4 h-4"></i>
-          <span>İşletmeye Bağlan</span>
-        </button>
 
         <div id="savedBusinessesSection" class="hidden pt-2 border-t border-slate-100 space-y-2">
           <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Bu Cihazda Açılan İşletmeler</div>
@@ -939,143 +1010,175 @@
   <div id="backupModal" class="fixed top-0 right-0 bottom-0 left-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
-        <h3 class="text-lg font-bold text-slate-900">İşletme Ayarları &amp; Personel</h3>
+        <h3 class="text-lg font-bold text-slate-900">Ayarlar</h3>
         <button type="button" id="closeBackupModalBtn" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="p-5 space-y-4 overflow-y-auto">
-        <!-- Sync Status Bar -->
-        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5">
-          <span class="text-xs font-semibold text-slate-700">Senkronizasyon Durumu</span>
-          <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
-            <span class="w-2 h-2 rounded-full bg-slate-400" id="syncStatusDot"></span>
-            <span id="syncStatusText">Cihaz İçi</span>
-          </span>
-        </div>
 
-        <!-- Subscription Status Bar -->
-        <div class="flex items-center justify-between gap-2 bg-slate-900 text-white rounded-2xl px-4 py-3">
+      <!-- Settings Tabs -->
+      <div class="px-5 pt-3 pb-2 border-b border-slate-100 shrink-0">
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button type="button" data-settings-tab="business" class="settings-tab-btn py-2 px-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+            İşletme Ayarları
+          </button>
+          <button type="button" data-settings-tab="account" class="settings-tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+            Hesap Ayarları
+          </button>
+          <button type="button" data-settings-tab="waiter" class="settings-tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+            Garson Erişimi
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- TAB 1: İŞLETME AYARLARI -->
+        <div id="settingsTabBusiness" class="space-y-4">
+          <div id="settingsSubBanner" class="hidden flex items-center justify-between gap-2 bg-slate-900 text-white rounded-2xl px-4 py-3">
+            <div>
+              <div class="text-xs font-extrabold text-amber-400">Maraton POS Abonelik</div>
+              <div class="text-[11px] text-slate-300" id="settingsSubStatusText">Ücretsiz Sürüm</div>
+            </div>
+            <button type="button" id="openSubFromSettingsBtn" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold rounded-xl shrink-0 transition">
+              Planları Gör
+            </button>
+          </div>
+
           <div>
-            <div class="text-xs font-extrabold text-amber-400">Maraton POS Abonelik</div>
-            <div class="text-[11px] text-slate-300" id="settingsSubStatusText">7 Günlük Deneme Aktif</div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kafe / Restoran Adı</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="bizNameInput" class="w-full min-w-0 sm:flex-1 px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <button type="button" id="saveBizNameBtn" class="w-full sm:w-auto px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl shrink-0">Kaydet</button>
+            </div>
           </div>
-          <button type="button" id="openSubFromSettingsBtn" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold rounded-xl shrink-0 transition">
-            Planları Gör
-          </button>
-        </div>
 
-        <!-- Business Code & Waiter Invite Card -->
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-amber-900">İşletme Kodu (Personel Katılımı)</span>
-            <span class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-sm font-extrabold text-amber-900 tracking-wider" id="settingsBizCodeDisplay">---</span>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Varsayılan Saatlik Masa Ücreti (₺)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="number" id="defaultHourlyRateInput" min="1" step="1" placeholder="120" class="w-full min-w-0 sm:flex-1 px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" id="saveHourlyRateBtn" class="w-full sm:w-auto px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl shrink-0">Kaydet</button>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">Mevcut tüm saatlik masaların saatlik ücretini de günceller.</p>
           </div>
-          <p class="text-[11px] text-amber-800 leading-relaxed">
-            Garsonlarınız uygulamayı açıp <strong>"İşletmeye Katıl"</strong> diyerek bu kodu girdiğinde doğrudan sizin kafenize bağlanır.
-          </p>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="copyBizCodeBtn" class="py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kodu Kopyala
+
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+            <label class="block text-xs font-bold text-amber-950">İş Günü Kapanış Saati (Gece Cirosu)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="dayCutoffHourSelect" class="w-full min-w-0 sm:flex-1 px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="0">00:00 (Standart — Gece Yarısı)</option>
+                <option value="1">01:00 (Gece 1'e kadar önceki güne yaz)</option>
+                <option value="2">02:00 (Gece 2'ye kadar önceki güne yaz)</option>
+                <option value="3">03:00 (Gece 3'e kadar önceki güne yaz)</option>
+                <option value="4">04:00 (Gece 4'e kadar önceki güne yaz)</option>
+                <option value="5">05:00 (Gece 5'e kadar önceki güne yaz)</option>
+              </select>
+              <button type="button" id="saveDayCutoffBtn" class="w-full sm:w-auto px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shrink-0">Kaydet</button>
+            </div>
+            <p class="text-[10px] text-amber-800 leading-relaxed">Örneğin 02:00 seçerseniz 00:00 - 02:00 arası kapanan masalar önceki günün cirosuna eklenir ve saat altında <strong>(12'den sonra)</strong> olarak gösterilir.</p>
+          </div>
+
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                <i data-lucide="mail" class="w-3.5 h-3.5"></i> Otomatik Gün Sonu E-posta Raporu
+              </span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="autoEmailEnabledInput" class="w-4 h-4 accent-emerald-600 rounded" />
+                <span class="text-[11px] font-bold text-emerald-800">Aktif</span>
+              </label>
+            </div>
+            <input type="email" id="ownerEmailInput" placeholder="patron@kafeniz.com" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                <label class="text-[11px] font-semibold text-emerald-800 shrink-0">Gönderim Saati:</label>
+                <input type="time" id="dailyReportTimeInput" value="23:59" class="w-full min-w-0 flex-1 px-2.5 py-1.5 bg-white border border-emerald-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <button type="button" id="saveEmailSettingsBtn" class="w-full sm:w-auto px-3.5 py-2 sm:py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shrink-0">Kaydet</button>
+            </div>
+            <p class="text-[10px] text-emerald-700 leading-relaxed">Her gün seçilen saatte ciro, net kâr ve kritik stok raporu otomatik bu adrese gönderilir.</p>
+          </div>
+
+          <div class="border-t border-slate-100 pt-4 space-y-2.5">
+            <p class="text-xs text-slate-500">İşletme verilerinizi JSON olarak dışa aktarabilir veya başka cihazdan yükleyebilirsiniz.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="exportDataBtn" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5">
+                <i data-lucide="download" class="w-4 h-4"></i> Yedeği İndir
+              </button>
+              <label class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4"></i> Yedek Yükle
+                <input type="file" id="importDataInput" accept=".json" class="hidden" />
+              </label>
+            </div>
+            <button type="button" id="resetDemoDataBtn" class="w-full py-2.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-xl transition">
+              Bu İşletmeyi Örnek Verilere Sıfırla
             </button>
-            <button type="button" id="copyWaiterLinkBtn" class="py-2 px-3 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
-              <i data-lucide="link" class="w-3.5 h-3.5"></i> Davet Linki
+          </div>
+        </div>
+
+        <!-- TAB 2: HESAP AYARLARI -->
+        <div id="settingsTabAccount" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Patron Giriş PIN Kodu</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="newOwnerPinInput" inputmode="numeric" placeholder="Örn: 1234" class="w-full min-w-0 sm:flex-1 px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <button type="button" id="saveOwnerPinBtn" class="w-full sm:w-auto px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl shrink-0">PIN Güncelle</button>
+            </div>
+          </div>
+
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-2">
+            <label class="block text-xs font-bold text-sky-900">Garson Giriş Şifresi (Güvenlik)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="newWaiterPassInput" placeholder="Min 4 karakter" class="w-full min-w-0 sm:flex-1 px-3 py-2 bg-white border border-sky-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <button type="button" id="saveWaiterPassBtn" class="w-full sm:w-auto px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shrink-0">Kaydet</button>
+            </div>
+            <button type="button" id="rotateWaiterPassBtn" class="w-full py-2 px-3 bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-bold rounded-xl transition">
+              Şifreyi Yenile &amp; Tüm Garson Oturumlarını Kapat
+            </button>
+            <p class="text-[10px] text-sky-700 leading-relaxed">Personel ayrıldığında şifreyi yenilerseniz eski şifreyle bağlı garson cihazları otomatik düşer.</p>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-amber-950">Bağlı Gmail Hesabı</span>
+              <span id="currentOwnerEmailDisplay" class="text-[11px] font-bold text-amber-800 truncate max-w-[190px]">Tanımlı değil</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="email" id="changeOwnerEmailInput" placeholder="Yeni Gmail adresi girin" class="w-full min-w-0 sm:flex-1 px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <button type="button" id="sendChangeEmailOtpBtn" class="w-full sm:w-auto px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shrink-0">Kod Gönder</button>
+            </div>
+            <div id="changeEmailOtpWrap" class="hidden flex flex-col sm:flex-row gap-2 pt-1">
+              <input type="text" id="changeEmailOtpInput" inputmode="numeric" maxlength="6" placeholder="6 haneli kod" class="w-full min-w-0 sm:flex-1 px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-bold tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <button type="button" id="verifyChangeEmailBtn" class="w-full sm:w-auto px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shrink-0">Doğrula ve Değiştir</button>
+            </div>
+            <p class="text-[10px] text-amber-800 leading-relaxed">Yeni mail adresinize gönderilen doğrulama kodu onaylanmadan değişiklik yapılmaz.</p>
+          </div>
+
+          <div class="border-t border-slate-100 pt-3">
+            <button type="button" id="logoutBusinessBtn" class="w-full py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition">
+              İşletmeden Çıkış Yap (Başka İşletme Seç)
             </button>
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Kafe / Restoran Adı</label>
-          <div class="flex gap-2">
-            <input type="text" id="bizNameInput" class="flex-1 px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            <button type="button" id="saveBizNameBtn" class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl">Kaydet</button>
+        <!-- TAB 3: GARSON ERİŞİMİ -->
+        <div id="settingsTabWaiter" class="hidden space-y-4">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-900">İşletme Kodu (Personel Katılımı)</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-sm font-extrabold text-amber-900 tracking-wider" id="settingsBizCodeDisplay">---</span>
+            </div>
+            <p class="text-[11px] text-amber-800 leading-relaxed">
+              Garsonlarınız uygulamayı açıp <strong>"İşletmeye Katıl"</strong> diyerek bu kodu ve Garson Şifresini girdiğinde doğrudan sizin kafenize bağlanır (mail girmelerine gerek yoktur).
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="copyBizCodeBtn" class="py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kodu Kopyala
+              </button>
+              <button type="button" id="copyWaiterLinkBtn" class="py-2 px-3 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i> Davet Linki
+              </button>
+            </div>
           </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Varsayılan Saatlik Masa Ücreti (₺)</label>
-          <div class="flex gap-2">
-            <input type="number" id="defaultHourlyRateInput" min="1" step="1" placeholder="120" class="flex-1 px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button type="button" id="saveHourlyRateBtn" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl">Kaydet</button>
-          </div>
-          <p class="text-[11px] text-slate-500 mt-1">Mevcut tüm saatlik masaların saatlik ücretini de günceller.</p>
-        </div>
-
-        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2">
-          <label class="block text-xs font-bold text-amber-950">İş Günü Kapanış Saati (Gece Cirosu)</label>
-          <div class="flex gap-2">
-            <select id="dayCutoffHourSelect" class="flex-1 px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="0">00:00 (Standart — Gece Yarısı)</option>
-              <option value="1">01:00 (Gece 1'e kadar önceki güne yaz)</option>
-              <option value="2">02:00 (Gece 2'ye kadar önceki güne yaz)</option>
-              <option value="3">03:00 (Gece 3'e kadar önceki güne yaz)</option>
-              <option value="4">04:00 (Gece 4'e kadar önceki güne yaz)</option>
-              <option value="5">05:00 (Gece 5'e kadar önceki güne yaz)</option>
-            </select>
-            <button type="button" id="saveDayCutoffBtn" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl">Kaydet</button>
-          </div>
-          <p class="text-[10px] text-amber-800 leading-relaxed">Örneğin 02:00 seçerseniz 00:00 - 02:00 arası kapanan masalar önceki günün cirosuna eklenir ve saat altında <strong>(12'den sonra)</strong> olarak gösterilir.</p>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Patron Giriş PIN Kodu</label>
-          <div class="flex gap-2">
-            <input type="text" id="newOwnerPinInput" inputmode="numeric" placeholder="Örn: 1234" class="flex-1 px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            <button type="button" id="saveOwnerPinBtn" class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl">PIN Güncelle</button>
-          </div>
-        </div>
-
-        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-2">
-          <label class="block text-xs font-bold text-sky-900">Garson Giriş Şifresi (Güvenlik)</label>
-          <div class="flex gap-2">
-            <input type="text" id="newWaiterPassInput" placeholder="Min 4 karakter" class="flex-1 px-3 py-2 bg-white border border-sky-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
-            <button type="button" id="saveWaiterPassBtn" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl">Kaydet</button>
-          </div>
-          <button type="button" id="rotateWaiterPassBtn" class="w-full py-2 px-3 bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-bold rounded-xl transition">
-            Şifreyi Yenile &amp; Tüm Garson Oturumlarını Kapat
-          </button>
-          <p class="text-[10px] text-sky-700 leading-relaxed">Personel ayrıldığında şifreyi yenilerseniz eski şifreyle bağlı garson cihazları otomatik düşer.</p>
-        </div>
-
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
-              <i data-lucide="mail" class="w-3.5 h-3.5"></i> Otomatik Gün Sonu E-posta Raporu
-            </span>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" id="autoEmailEnabledInput" class="w-4 h-4 accent-emerald-600 rounded" />
-              <span class="text-[11px] font-bold text-emerald-800">Aktif</span>
-            </label>
-          </div>
-          <input type="email" id="ownerEmailInput" placeholder="patron@kafeniz.com" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <div class="flex items-center gap-2">
-            <label class="text-[11px] font-semibold text-emerald-800 shrink-0">Gönderim Saati:</label>
-            <input type="time" id="dailyReportTimeInput" value="23:59" class="flex-1 px-2.5 py-1.5 bg-white border border-emerald-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <button type="button" id="saveEmailSettingsBtn" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">Kaydet</button>
-          </div>
-          <p class="text-[10px] text-emerald-700 leading-relaxed">Bulut e-posta servisi bağlandığında her gün seçilen saatte ciro, net kâr ve kritik stok raporu otomatik bu adrese gönderilir.</p>
-        </div>
-
-        <div class="border-t border-slate-100 pt-4 space-y-2.5">
-          <p class="text-xs text-slate-500">İşletme verilerinizi JSON olarak dışa aktarabilir veya başka cihazdan yükleyebilirsiniz.</p>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" id="exportDataBtn" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5">
-              <i data-lucide="download" class="w-4 h-4"></i> Yedeği İndir
-            </button>
-            <label class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
-              <i data-lucide="upload" class="w-4 h-4"></i> Yedek Yükle
-              <input type="file" id="importDataInput" accept=".json" class="hidden" />
-            </label>
-          </div>
-        </div>
-
-        <div class="border-t border-slate-100 pt-4 space-y-2">
-          <button type="button" id="resetDemoDataBtn" class="w-full py-2.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-xl transition">
-            Bu İşletmeyi Örnek Verilere Sıfırla
-          </button>
-          <button type="button" id="logoutBusinessBtn" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
-            İşletmeden Çıkış Yap (Başka İşletme Seç)
-          </button>
         </div>
       </div>
     </div>
@@ -1258,6 +1361,7 @@
     };
 
     const APP_BILLING_CONFIG = {
+      enabled: false,
       trialDays: 7,
       monthlyProductId: 'maraton_pro_aylik',
       yearlyProductId: 'maraton_pro_yillik',
@@ -1268,6 +1372,148 @@
 
     const TENANTS_STORAGE_KEY = 'kafe_saas_tenants_v1';
     const SESSION_STORAGE_KEY = 'kafe_saas_session_v1';
+    const EMAIL_INDEX_STORAGE_KEY = 'kafe_saas_email_index_v1';
+
+    function normalizeEmail(email) {
+      return String(email === null || email === undefined ? '' : email).trim().toLowerCase();
+    }
+
+    function isValidEmail(email) {
+      var clean = normalizeEmail(email);
+      return clean.indexOf('@') > 0 && clean.indexOf('.', clean.indexOf('@')) > clean.indexOf('@') + 1;
+    }
+
+    function encodeEmailKey(email) {
+      var clean = normalizeEmail(email);
+      return btoa(unescape(encodeURIComponent(clean))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function generateOtpCode() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    async function sendEmailPayload(to, subject, text) {
+      var cleanTo = normalizeEmail(to);
+      var url = (APP_CLOUD_CONFIG.emailWebhookUrl || '').trim();
+      if (!url) return { ok: false, error: 'E-posta servisi yapılandırılmamış.' };
+      try {
+        var res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ to: cleanTo, subject: subject, text: text })
+        });
+        var data = await res.json().catch(function () { return null; });
+        if (res.ok && (!data || data.ok !== false)) return { ok: true };
+        return { ok: false, error: (data && data.error) || 'E-posta gönderilemedi.' };
+      } catch (e) {
+        return { ok: false, error: 'Bağlantı hatası: İnternetinizi kontrol edin.' };
+      }
+    }
+
+    function getEmailIndexEndpoint(emailKey, code, authToken) {
+      var base = (APP_CLOUD_CONFIG.firebaseRtdbUrl || '').trim().replace(/\/+$/, '');
+      if (!base || !emailKey) return null;
+      var suffix = code ? '/' + encodeURIComponent(code.toUpperCase()) : '';
+      var url = base + '/emailIndex/' + encodeURIComponent(emailKey) + suffix + '.json';
+      return authToken ? (url + '?auth=' + encodeURIComponent(authToken)) : url;
+    }
+
+    function saveLocalEmailIndex(oldEmail, newEmail, code, bizName) {
+      try {
+        var raw = localStorage.getItem(EMAIL_INDEX_STORAGE_KEY);
+        var map = raw ? JSON.parse(raw) : {};
+        if (!map || typeof map !== 'object') map = {};
+        var upperCode = String(code || '').toUpperCase();
+        var oldNorm = normalizeEmail(oldEmail);
+        var newNorm = normalizeEmail(newEmail);
+        if (oldNorm && oldNorm !== newNorm && map[oldNorm]) {
+          delete map[oldNorm][upperCode];
+        }
+        if (newNorm) {
+          if (!map[newNorm]) map[newNorm] = {};
+          map[newNorm][upperCode] = { businessCode: upperCode, bizName: bizName || upperCode, updatedAt: Date.now() };
+        }
+        localStorage.setItem(EMAIL_INDEX_STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    async function syncEmailIndex(oldEmail, newEmail, code, bizName) {
+      var upperCode = String(code || '').toUpperCase();
+      var oldNorm = normalizeEmail(oldEmail);
+      var newNorm = normalizeEmail(newEmail);
+      saveLocalEmailIndex(oldNorm, newNorm, upperCode, bizName);
+      var base = (APP_CLOUD_CONFIG.firebaseRtdbUrl || '').trim();
+      if (!base || !upperCode) return;
+      var token = await ensureFirebaseAuthToken(false);
+      if (oldNorm && oldNorm !== newNorm) {
+        var delUrl = getEmailIndexEndpoint(encodeEmailKey(oldNorm), upperCode, token);
+        if (delUrl) {
+          try { await fetch(delUrl, { method: 'DELETE' }); } catch (e) {}
+        }
+      }
+      if (newNorm) {
+        var putUrl = getEmailIndexEndpoint(encodeEmailKey(newNorm), upperCode, token);
+        if (putUrl) {
+          try {
+            await fetch(putUrl, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ businessCode: upperCode, bizName: bizName || upperCode, updatedAt: Date.now() })
+            });
+          } catch (e) {}
+        }
+      }
+    }
+
+    async function fetchBusinessesByEmail(email) {
+      var clean = normalizeEmail(email);
+      if (!clean) return [];
+      var codesMap = {};
+      try {
+        var raw = localStorage.getItem(EMAIL_INDEX_STORAGE_KEY);
+        var localMap = raw ? JSON.parse(raw) : {};
+        if (localMap && localMap[clean]) {
+          Object.keys(localMap[clean]).forEach(function (c) { codesMap[c.toUpperCase()] = true; });
+        }
+      } catch (e) {}
+
+      var localTenants = loadAllLocalTenants();
+      Object.keys(localTenants).forEach(function (c) {
+        var t = localTenants[c];
+        if (t && normalizeEmail(t.ownerEmail || (t.emailSettings && t.emailSettings.recipient)) === clean) {
+          codesMap[c.toUpperCase()] = true;
+        }
+      });
+
+      var base = (APP_CLOUD_CONFIG.firebaseRtdbUrl || '').trim();
+      if (base) {
+        try {
+          var token = await ensureFirebaseAuthToken(false);
+          var url = getEmailIndexEndpoint(encodeEmailKey(clean), '', token);
+          if (url) {
+            var res = await fetch(url);
+            if (res.ok) {
+              var remoteIdx = await res.json();
+              if (remoteIdx && typeof remoteIdx === 'object') {
+                Object.keys(remoteIdx).forEach(function (c) {
+                  if (remoteIdx[c]) codesMap[c.toUpperCase()] = true;
+                });
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      var results = [];
+      var codes = Object.keys(codesMap);
+      for (var i = 0; i < codes.length; i++) {
+        var code = codes[i];
+        var biz = await fetchRemoteTenant(code);
+        if (!biz) biz = getLocalTenant(code);
+        if (biz) results.push(biz);
+      }
+      return results;
+    }
     const DEVICE_ID = 'dev_' + Math.random().toString(36).slice(2, 9);
 
     function escapeHTML(str) {
@@ -1338,7 +1584,7 @@
       ];
     }
 
-    function createBusinessState({ businessCode, bizName, ownerPin, waiterPasscode, tableCount, hourlyRate, useSampleMenu }) {
+    function createBusinessState({ businessCode, bizName, ownerEmail, ownerPin, waiterPasscode, tableCount, hourlyRate, useSampleMenu }) {
       const tables = [];
       for (let i = 1; i <= tableCount; i++) {
         tables.push({
@@ -1354,7 +1600,9 @@
       return normalizeState({
         businessCode,
         bizName,
+        ownerEmail: normalizeEmail(ownerEmail || ''),
         ownerPin: ownerPin || '1234',
+        emailSettings: { enabled: false, recipient: normalizeEmail(ownerEmail || ''), time: '23:59', lastSentDate: '' },
         waiterPasscode: waiterPasscode || '5678',
         waiterSessionVersion: 1,
         defaultHourlyRate: hourlyRate || 120,
@@ -1406,6 +1654,7 @@
 
     function normalizeState(s) {
       if (!s.businessCode) s.businessCode = 'KFE001';
+      s.ownerEmail = normalizeEmail(s.ownerEmail || (s.emailSettings && s.emailSettings.recipient) || '');
       if (!s.ownerPin) s.ownerPin = '1234';
       if (!s.waiterPasscode) s.waiterPasscode = '5678';
       if (!s.waiterSessionVersion) s.waiterSessionVersion = 1;
@@ -1641,24 +1890,7 @@
       syncTimer = setInterval(() => pullFromCloud(false), 3000);
     }
 
-    function updateSyncBadge(connected) {
-      const badge = document.getElementById('syncStatusBadge');
-      const dot = document.getElementById('syncStatusDot');
-      const text = document.getElementById('syncStatusText');
-      if (connected === null || !currentSession || !getCloudEndpoint(currentSession.businessCode)) {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
-        text.textContent = 'Cihaz İçi';
-      } else if (connected) {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
-        text.textContent = 'Canlı Bulut';
-      } else {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
-        text.textContent = 'Çevrimdışı';
-      }
-    }
+    function updateSyncBadge() {}
 
     // --- ONBOARDING LOGIC ---
     function showOnboarding(defaultTab = 'create') {
@@ -1749,6 +1981,9 @@
     }
 
     function getSubscriptionStatus() {
+      if (!APP_BILLING_CONFIG.enabled) {
+        return { active: true, isTrial: false, daysLeft: null, label: 'Ücretsiz Sürüm' };
+      }
       if (!state || !state.subscription) {
         return { active: true, isTrial: true, daysLeft: APP_BILLING_CONFIG.trialDays, label: '7 Gün Deneme' };
       }
@@ -3098,21 +3333,263 @@
       });
     });
 
+    var pendingCreateOtp = null;
+    var pendingJoinGmailOtp = null;
+    var pendingChangeEmailOtp = null;
+
+    async function sendCreateOtp(email) {
+      var code = generateOtpCode();
+      var btn = document.getElementById('obCreateSubmitBtn');
+      btn.disabled = true;
+      var res = await sendEmailPayload(
+        email,
+        'Maraton POS — E-posta Doğrulama Kodunuz',
+        'Merhaba,\n\nMaraton POS işletme kurulumu için doğrulama kodunuz: ' + code + '\n\nBu kod 10 dakika geçerlidir.'
+      );
+      btn.disabled = false;
+      if (!res.ok) {
+        showToast(res.error || 'Doğrulama kodu gönderilemedi.', 'error');
+        return false;
+      }
+      pendingCreateOtp = { email: normalizeEmail(email), code: code, expiresAt: Date.now() + 10 * 60 * 1000 };
+      document.getElementById('obOtpHint').textContent = normalizeEmail(email) + ' adresine gönderilen 6 haneli doğrulama kodunu girin.';
+      document.getElementById('obOtpSection').classList.remove('hidden');
+      document.getElementById('obCreateSubmitText').textContent = 'Kodu Doğrula ve İşletmeyi Kur';
+      showToast('Doğrulama kodu e-posta adresinize gönderildi.');
+      return true;
+    }
+
+    document.getElementById('obOwnerEmail').addEventListener('input', function () {
+      if (pendingCreateOtp && normalizeEmail(this.value) !== pendingCreateOtp.email) {
+        pendingCreateOtp = null;
+        document.getElementById('obOtpSection').classList.add('hidden');
+        document.getElementById('obEmailOtpInput').value = '';
+        document.getElementById('obCreateSubmitText').textContent = 'Doğrulama Kodu Gönder ve Kur';
+      }
+    });
+
+    document.getElementById('obResendOtpBtn').addEventListener('click', async function () {
+      var email = document.getElementById('obOwnerEmail').value.trim();
+      if (!isValidEmail(email)) {
+        showToast('Geçerli bir e-posta adresi girin.', 'error');
+        return;
+      }
+      await sendCreateOtp(email);
+    });
+
     document.getElementById('createBusinessForm').addEventListener('submit', async e => {
       e.preventDefault();
       const bizName = document.getElementById('obBizName').value.trim();
+      const ownerEmail = normalizeEmail(document.getElementById('obOwnerEmail').value);
       const tableCount = 6;
       const ownerPin = document.getElementById('obOwnerPin').value.trim() || '1234';
       const waiterPasscode = document.getElementById('obWaiterPass').value.trim() || '5678';
       const hourlyRate = 120;
       const useSampleMenu = document.getElementById('obMenuPreset').value === 'sample';
       if (!bizName) return;
+      if (!isValidEmail(ownerEmail)) {
+        showToast('Lütfen geçerli bir Gmail / e-posta adresi girin.', 'error');
+        return;
+      }
+      if (ownerPin.length < 4 || waiterPasscode.length < 4) {
+        showToast('Patron PIN ve Garson şifresi en az 4 karakter olmalıdır.', 'error');
+        return;
+      }
+
+      if (!pendingCreateOtp || pendingCreateOtp.email !== ownerEmail || Date.now() > pendingCreateOtp.expiresAt) {
+        await sendCreateOtp(ownerEmail);
+        return;
+      }
+
+      const enteredOtp = document.getElementById('obEmailOtpInput').value.trim();
+      if (!enteredOtp || enteredOtp !== pendingCreateOtp.code) {
+        showToast('Doğrulama kodu hatalı! Lütfen e-postanızdaki 6 haneli kodu girin.', 'error');
+        return;
+      }
+
+      pendingCreateOtp = null;
+      document.getElementById('obOtpSection').classList.add('hidden');
+      document.getElementById('obEmailOtpInput').value = '';
+      document.getElementById('obCreateSubmitText').textContent = 'Doğrulama Kodu Gönder ve Kur';
 
       const businessCode = generateBusinessCode();
-      const newBiz = createBusinessState({ businessCode, bizName, ownerPin, waiterPasscode, tableCount, hourlyRate, useSampleMenu });
+      const newBiz = createBusinessState({ businessCode, bizName, ownerEmail, ownerPin, waiterPasscode, tableCount, hourlyRate, useSampleMenu });
       enterBusiness(newBiz, 'owner');
       if (getCloudEndpoint(businessCode)) await pushToCloud();
-      showToast(`${bizName} kuruldu! 7 günlük ücretsiz denemeniz başladı (Kod: ${businessCode}).`);
+      await syncEmailIndex('', ownerEmail, businessCode, bizName);
+      showToast(`${bizName} kuruldu! İşletme Kodunuz: ${businessCode}`);
+    });
+
+    function setJoinMethod(method) {
+      var isGmail = method === 'gmail';
+      document.getElementById('joinCodeModePanel').classList.toggle('hidden', isGmail);
+      document.getElementById('joinGmailModePanel').classList.toggle('hidden', !isGmail);
+      document.getElementById('joinMethodCodeBtn').className = !isGmail
+        ? 'py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition'
+        : 'py-2 px-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('joinMethodGmailBtn').className = isGmail
+        ? 'py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition'
+        : 'py-2 px-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+    }
+
+    document.getElementById('joinMethodCodeBtn').addEventListener('click', function () { setJoinMethod('code'); });
+    document.getElementById('joinMethodGmailBtn').addEventListener('click', function () { setJoinMethod('gmail'); });
+
+    document.getElementById('openForgotCredsBtn').addEventListener('click', function () {
+      document.getElementById('forgotCredsPanel').classList.toggle('hidden');
+    });
+
+    document.getElementById('sendForgotCredsBtn').addEventListener('click', async function () {
+      var email = normalizeEmail(document.getElementById('forgotEmailInput').value);
+      if (!isValidEmail(email)) {
+        showToast('Lütfen geçerli bir e-posta adresi girin.', 'error');
+        return;
+      }
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = 'Aranıyor...';
+      try {
+        var businesses = await fetchBusinessesByEmail(email);
+        if (!businesses.length) {
+          showToast('Bu e-posta adresine kayıtlı işletme bulunamadı.', 'error');
+          return;
+        }
+        var lines = businesses.map(function (b, idx) {
+          return (idx + 1) + ') ' + (b.bizName || 'İşletme') + '\n' +
+                 '   • İşletme Kodu: ' + b.businessCode + '\n' +
+                 '   • Patron PIN: ' + (b.ownerPin || '1234') + '\n' +
+                 '   • Garson Şifresi: ' + (b.waiterPasscode || '5678');
+        }).join('\n\n');
+        var body = 'Merhaba,\n\nKayıtlı e-posta adresinize bağlı Maraton POS işletme bilgileriniz aşağıdadır:\n\n' + lines + '\n\nİyi çalışmalar dileriz.';
+        var res = await sendEmailPayload(email, 'Maraton POS — İşletme Kodu ve Şifre Bilgileriniz', body);
+        if (res.ok) {
+          showToast('İşletme kodunuz ve şifreleriniz e-posta adresinize gönderildi.');
+          document.getElementById('forgotCredsPanel').classList.add('hidden');
+        } else {
+          showToast(res.error || 'E-posta gönderilemedi.', 'error');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Mail Gönder';
+      }
+    });
+
+    async function sendJoinGmailOtp(email, pin) {
+      var cleanEmail = normalizeEmail(email);
+      var btn = document.getElementById('obJoinGmailSubmitBtn');
+      btn.disabled = true;
+      try {
+        var businesses = await fetchBusinessesByEmail(cleanEmail);
+        var matched = businesses.filter(function (b) { return String(b.ownerPin || '1234') === String(pin); });
+        if (!businesses.length) {
+          showToast('Bu Gmail adresine bağlı işletme bulunamadı.', 'error');
+          return false;
+        }
+        if (!matched.length) {
+          showToast('Patron PIN kodu bu e-postaya bağlı işletmelerle eşleşmedi.', 'error');
+          return false;
+        }
+        var code = generateOtpCode();
+        var res = await sendEmailPayload(
+          cleanEmail,
+          'Maraton POS — Giriş Doğrulama Kodunuz',
+          'Merhaba,\n\nMaraton POS hesabınıza giriş yapmak için doğrulama kodunuz: ' + code + '\n\nBu kod 10 dakika geçerlidir.'
+        );
+        if (!res.ok) {
+          showToast(res.error || 'Doğrulama kodu gönderilemedi.', 'error');
+          return false;
+        }
+        pendingJoinGmailOtp = {
+          email: cleanEmail,
+          pin: String(pin),
+          code: code,
+          matched: matched,
+          expiresAt: Date.now() + 10 * 60 * 1000
+        };
+        document.getElementById('obJoinGmailOtpWrap').classList.remove('hidden');
+        document.getElementById('obJoinGmailSubmitText').textContent = 'Doğrula ve Giriş Yap';
+        document.getElementById('obMultiBizPicker').classList.add('hidden');
+        showToast('Doğrulama kodu Gmail adresinize gönderildi.');
+        return true;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('obJoinGmailInput').addEventListener('input', function () {
+      if (pendingJoinGmailOtp && normalizeEmail(this.value) !== pendingJoinGmailOtp.email) {
+        pendingJoinGmailOtp = null;
+        document.getElementById('obJoinGmailOtpWrap').classList.add('hidden');
+        document.getElementById('obMultiBizPicker').classList.add('hidden');
+        document.getElementById('obJoinGmailOtpInput').value = '';
+        document.getElementById('obJoinGmailSubmitText').textContent = 'Doğrulama Kodu Gönder';
+      }
+    });
+
+    document.getElementById('obJoinGmailResendBtn').addEventListener('click', async function () {
+      var email = document.getElementById('obJoinGmailInput').value.trim();
+      var pin = document.getElementById('obJoinGmailPinInput').value.trim();
+      if (!isValidEmail(email) || !pin) {
+        showToast('Gmail ve Patron PIN kodunu girin.', 'error');
+        return;
+      }
+      await sendJoinGmailOtp(email, pin);
+    });
+
+    document.getElementById('obJoinGmailSubmitBtn').addEventListener('click', async function () {
+      var email = normalizeEmail(document.getElementById('obJoinGmailInput').value);
+      var pin = document.getElementById('obJoinGmailPinInput').value.trim();
+      if (!isValidEmail(email)) {
+        showToast('Geçerli bir Gmail adresi girin.', 'error');
+        return;
+      }
+      if (!pin) {
+        showToast('Patron PIN kodunu girin.', 'error');
+        return;
+      }
+      if (!pendingJoinGmailOtp || pendingJoinGmailOtp.email !== email || pendingJoinGmailOtp.pin !== pin || Date.now() > pendingJoinGmailOtp.expiresAt) {
+        await sendJoinGmailOtp(email, pin);
+        return;
+      }
+      var otp = document.getElementById('obJoinGmailOtpInput').value.trim();
+      if (!otp || otp !== pendingJoinGmailOtp.code) {
+        showToast('Doğrulama kodu hatalı!', 'error');
+        return;
+      }
+      var list = pendingJoinGmailOtp.matched;
+      if (list.length === 1) {
+        var target = list[0];
+        pendingJoinGmailOtp = null;
+        document.getElementById('obJoinGmailOtpWrap').classList.add('hidden');
+        document.getElementById('obJoinGmailOtpInput').value = '';
+        document.getElementById('obJoinGmailSubmitText').textContent = 'Doğrulama Kodu Gönder';
+        enterBusiness(target, 'owner');
+        showToast(target.bizName + ' işletmesine Patron olarak bağlanıldı.');
+      } else {
+        var picker = document.getElementById('obMultiBizPicker');
+        var listEl = document.getElementById('obMultiBizList');
+        listEl.innerHTML = list.map(function (b, idx) {
+          return '<button type="button" data-multi-idx="' + idx + '" class="w-full p-3 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-left flex items-center justify-between transition">' +
+                 '<div><div class="text-xs font-bold text-slate-900">' + escapeHTML(b.bizName) + '</div>' +
+                 '<div class="text-[11px] text-amber-800 font-semibold">Kod: ' + escapeHTML(b.businessCode) + '</div></div>' +
+                 '<span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold">Giriş Yap</span>' +
+                 '</button>';
+        }).join('');
+        listEl.querySelectorAll('button[data-multi-idx]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var chosen = list[parseInt(btn.dataset.multiIdx, 10)];
+            if (!chosen) return;
+            pendingJoinGmailOtp = null;
+            picker.classList.add('hidden');
+            document.getElementById('obJoinGmailOtpWrap').classList.add('hidden');
+            document.getElementById('obJoinGmailOtpInput').value = '';
+            document.getElementById('obJoinGmailSubmitText').textContent = 'Doğrulama Kodu Gönder';
+            enterBusiness(chosen, 'owner');
+            showToast(chosen.bizName + ' işletmesine Patron olarak bağlanıldı.');
+          });
+        });
+        picker.classList.remove('hidden');
+      }
     });
 
     document.getElementById('joinBusinessForm').addEventListener('submit', async e => {
@@ -3125,7 +3602,10 @@
       const role = document.querySelector('input[name="obJoinRole"]:checked').value;
       const enteredPin = document.getElementById('obJoinPin').value.trim();
       const enteredWaiterPass = document.getElementById('obJoinWaiterPass').value.trim();
-      if (!code) return;
+      if (!code) {
+        showToast('Lütfen işletme kodunu girin.', 'error');
+        return;
+      }
 
       let found = await fetchRemoteTenant(code);
       if (!found) found = getLocalTenant(code);
@@ -3400,23 +3880,105 @@
       if (state && state.businessCode) copyTextSafe(state.businessCode, `İşletme kodu kopyalandı: ${state.businessCode}`);
     });
 
+    function setSettingsTab(tab) {
+      document.getElementById('settingsTabBusiness').classList.toggle('hidden', tab !== 'business');
+      document.getElementById('settingsTabAccount').classList.toggle('hidden', tab !== 'account');
+      document.getElementById('settingsTabWaiter').classList.toggle('hidden', tab !== 'waiter');
+      document.querySelectorAll('.settings-tab-btn').forEach(function (b) {
+        var active = b.dataset.settingsTab === tab;
+        b.className = active
+          ? 'settings-tab-btn py-2 px-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition'
+          : 'settings-tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+
+    document.querySelectorAll('.settings-tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setSettingsTab(btn.dataset.settingsTab);
+      });
+    });
+
     document.getElementById('openBackupModalBtn').addEventListener('click', () => {
+      setSettingsTab('business');
       document.getElementById('settingsBizCodeDisplay').textContent = state.businessCode || '---';
       document.getElementById('bizNameInput').value = state.bizName || '';
       document.getElementById('defaultHourlyRateInput').value = state.defaultHourlyRate || 120;
       document.getElementById('dayCutoffHourSelect').value = String(state.dayCutoffHour || 0);
+      const subBanner = document.getElementById('settingsSubBanner');
+      if (subBanner) subBanner.classList.toggle('hidden', !APP_BILLING_CONFIG.enabled);
       const subSt = getSubscriptionStatus();
       document.getElementById('settingsSubStatusText').textContent = subSt.label;
       document.getElementById('newOwnerPinInput').value = state.ownerPin || '1234';
       document.getElementById('newWaiterPassInput').value = state.waiterPasscode || '5678';
+      document.getElementById('currentOwnerEmailDisplay').textContent = state.ownerEmail || 'Tanımlı değil';
+      document.getElementById('changeOwnerEmailInput').value = '';
+      document.getElementById('changeEmailOtpInput').value = '';
+      document.getElementById('changeEmailOtpWrap').classList.add('hidden');
+      pendingChangeEmailOtp = null;
       const es = state.emailSettings || {};
       document.getElementById('autoEmailEnabledInput').checked = !!es.enabled;
-      document.getElementById('ownerEmailInput').value = es.recipient || '';
+      document.getElementById('ownerEmailInput').value = es.recipient || state.ownerEmail || '';
       document.getElementById('dailyReportTimeInput').value = es.time || '23:59';
       document.getElementById('backupModal').classList.remove('hidden');
       if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
     });
     document.getElementById('closeBackupModalBtn').addEventListener('click', () => document.getElementById('backupModal').classList.add('hidden'));
+
+    document.getElementById('sendChangeEmailOtpBtn').addEventListener('click', async function () {
+      var newEmail = normalizeEmail(document.getElementById('changeOwnerEmailInput').value);
+      if (!isValidEmail(newEmail)) {
+        showToast('Geçerli bir Gmail / e-posta adresi girin.', 'error');
+        return;
+      }
+      if (newEmail === normalizeEmail(state.ownerEmail)) {
+        showToast('Girdiğiniz adres zaten mevcut bağlı mailiniz.', 'error');
+        return;
+      }
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = 'Gönderiliyor...';
+      try {
+        var code = generateOtpCode();
+        var res = await sendEmailPayload(
+          newEmail,
+          'Maraton POS — Yeni E-posta Doğrulama Kodu',
+          'Merhaba,\n\n' + (state.bizName || 'İşletmeniz') + ' hesabınızın bağlı Gmail adresini değiştirmek için doğrulama kodunuz: ' + code + '\n\nBu kod 10 dakika geçerlidir.'
+        );
+        if (!res.ok) {
+          showToast(res.error || 'Doğrulama kodu gönderilemedi.', 'error');
+          return;
+        }
+        pendingChangeEmailOtp = { email: newEmail, code: code, expiresAt: Date.now() + 10 * 60 * 1000 };
+        document.getElementById('changeEmailOtpWrap').classList.remove('hidden');
+        showToast('Doğrulama kodu yeni e-posta adresinize gönderildi.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kod Gönder';
+      }
+    });
+
+    document.getElementById('verifyChangeEmailBtn').addEventListener('click', async function () {
+      if (!pendingChangeEmailOtp || Date.now() > pendingChangeEmailOtp.expiresAt) {
+        showToast('Lütfen önce yeni mailinize doğrulama kodu gönderin.', 'error');
+        return;
+      }
+      var entered = document.getElementById('changeEmailOtpInput').value.trim();
+      if (!entered || entered !== pendingChangeEmailOtp.code) {
+        showToast('Doğrulama kodu hatalı!', 'error');
+        return;
+      }
+      var oldEmail = state.ownerEmail || '';
+      var newEmail = pendingChangeEmailOtp.email;
+      state.ownerEmail = newEmail;
+      saveState();
+      await syncEmailIndex(oldEmail, newEmail, state.businessCode, state.bizName);
+      pendingChangeEmailOtp = null;
+      document.getElementById('currentOwnerEmailDisplay').textContent = newEmail;
+      document.getElementById('changeOwnerEmailInput').value = '';
+      document.getElementById('changeEmailOtpInput').value = '';
+      document.getElementById('changeEmailOtpWrap').classList.add('hidden');
+      showToast('Bağlı Gmail adresiniz güncellendi: ' + newEmail);
+    });
 
     document.getElementById('copyBizCodeBtn').addEventListener('click', () => {
       if (state && state.businessCode) copyTextSafe(state.businessCode, `İşletme kodu kopyalandı: ${state.businessCode}`);
@@ -3432,6 +3994,7 @@
       if (val) {
         state.bizName = val;
         saveState();
+        if (state.ownerEmail) syncEmailIndex(state.ownerEmail, state.ownerEmail, state.businessCode, val);
         renderHeaderStats();
         showToast('İşletme adı güncellendi.');
       }
