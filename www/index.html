@@ -2,8 +2,32 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Maraton POS — Cafe & Restoran Adisyon, Stok ve Kâr Takip Sistemi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Maraton POS — Kafe & Restoran Adisyon, Masa ve Ciro Yönetim Sistemi</title>
+  <meta name="description" content="Maraton POS ile kafe, restoran ve bilardo salonlarınızda masa, sipariş, stok, garson ve ciro takibini telefon, tablet ve bilgisayardan kolayca yönetin." />
+  <meta name="keywords" content="Maraton POS, adisyon programı, kafe pos, restoran adisyon, masa takip, garson sipariş sistemi, bulut pos" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://maratonpos.com.tr/" />
+  <meta property="og:title" content="Maraton POS — Kafe & Restoran Adisyon Sistemi" />
+  <meta property="og:description" content="Masa, sipariş, saatlik ücret, stok ve günlük ciro takibi. Android, iPhone (iOS) ve bilgisayardan anlık bulut senkronizasyonu." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://maratonpos.com.tr/" />
+  <meta property="og:site_name" content="Maraton POS" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Maraton POS" />
+  <meta name="theme-color" content="#121a25" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Maraton POS",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Android, iOS, Web",
+      "url": "https://maratonpos.com.tr/",
+      "description": "Kafe ve restoranlar için masa, adisyon, garson, stok ve ciro takip sistemi."
+    }
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -685,6 +709,7 @@
               <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 <th class="py-3 px-4">Tarih &amp; Saat</th>
                 <th class="py-3 px-4">Masa</th>
+                <th class="py-3 px-4">Garson (Açan / Kapatan)</th>
                 <th class="py-3 px-4">Satılan Ürünler</th>
                 <th class="py-3 px-4">Ödeme</th>
                 <th class="py-3 px-4 text-right">Ciro</th>
@@ -1077,6 +1102,21 @@
             <p class="text-[10px] text-amber-800 leading-relaxed">Örneğin 02:00 seçerseniz 00:00 - 02:00 arası kapanan masalar önceki günün cirosuna eklenir ve saat altında <strong>(12'den sonra)</strong> olarak gösterilir.</p>
           </div>
 
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-sky-950 flex items-center gap-1.5">
+                <i data-lucide="globe" class="w-3.5 h-3.5"></i> Web, iPhone (iOS) &amp; Bilgisayar Linki
+              </span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="webAppUrlDisplay" readonly class="w-full min-w-0 sm:flex-1 px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-semibold text-slate-700 select-all focus:outline-none" />
+              <button type="button" id="copyWebAppUrlBtn" class="w-full sm:w-auto px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shrink-0 flex items-center justify-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Linki Kopyala
+              </button>
+            </div>
+            <p class="text-[10px] text-sky-800 leading-relaxed">Bu linki iPhone (Safari), iPad veya bilgisayar tarayıcısında açıp İşletme Kodu ya da Gmail ile giriş yapabilirsiniz. Verileriniz tüm cihazlarda aynı kalır.</p>
+          </div>
+
           <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
@@ -1178,7 +1218,7 @@
               <span class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-sm font-extrabold text-amber-900 tracking-wider" id="settingsBizCodeDisplay">---</span>
             </div>
             <p class="text-[11px] text-amber-800 leading-relaxed">
-              Garsonlarınız uygulamayı açıp <strong>"İşletmeye Katıl"</strong> diyerek bu kodu ve Garson Şifresini girdiğinde doğrudan sizin kafenize bağlanır (mail girmelerine gerek yoktur).
+              Garsonlarınız uygulamayı açıp <strong>"İşletmeye Katıl"</strong> diyerek bu kodu ve kendilerine özel şifreyi girdiğinde doğrudan sizin kafenize bağlanır (mail girmelerine gerek yoktur).
             </p>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" id="copyBizCodeBtn" class="py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5">
@@ -1188,6 +1228,19 @@
                 <i data-lucide="link" class="w-3.5 h-3.5"></i> Davet Linki
               </button>
             </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div>
+              <h4 class="text-xs font-bold text-slate-900">Garson Ekle / Sil (Kişisel Şifreler)</h4>
+              <p class="text-[11px] text-slate-500 mt-0.5">Her garson için ayrı şifre tanımlayın; masayı kimin açıp kimin kapattığını raporlarda görün.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="newWaiterNameInput" placeholder="Garson Adı (Örn: Ahmet)" class="w-full min-w-0 sm:flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <input type="text" id="newWaiterPersonalPassInput" placeholder="Şifre (Min 4 hane)" class="w-full min-w-0 sm:w-36 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <button type="button" id="addNamedWaiterBtn" class="w-full sm:w-auto px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shrink-0">Ekle</button>
+            </div>
+            <div id="namedWaitersList" class="space-y-2"></div>
           </div>
         </div>
       </div>
@@ -1393,7 +1446,8 @@
     const APP_CLOUD_CONFIG = {
       firebaseRtdbUrl: 'https://maraton-adisyon-sistemi-default-rtdb.europe-west1.firebasedatabase.app',
       firebaseApiKey: 'AIzaSyDmZbTR8TA6yK-RtykBZiD60nsAl-jUykM',
-      emailWebhookUrl: 'https://script.google.com/macros/s/AKfycby-WqOKtXNSc7Sj-nYXUMUVuMja5D1FmXKrnP2JAMURUARRbcv4VRLNgzWfQim2puqR/exec'
+      emailWebhookUrl: 'https://script.google.com/macros/s/AKfycby-WqOKtXNSc7Sj-nYXUMUVuMja5D1FmXKrnP2JAMURUARRbcv4VRLNgzWfQim2puqR/exec',
+      webAppUrl: 'https://maratonpos.com.tr/'
     };
 
     const APP_BILLING_CONFIG = {
@@ -1670,6 +1724,7 @@
         ownerPin: ownerPin || '1234',
         emailSettings: { enabled: false, recipient: normalizeEmail(ownerEmail || ''), time: '23:59', lastSentDate: '' },
         waiterPasscode: waiterPasscode || '5678',
+        waiters: [],
         waiterSessionVersion: 1,
         defaultHourlyRate: hourlyRate || 120,
         updatedAt: Date.now(),
@@ -1723,6 +1778,7 @@
       s.ownerEmail = normalizeEmail(s.ownerEmail || (s.emailSettings && s.emailSettings.recipient) || '');
       if (!s.ownerPin) s.ownerPin = '1234';
       if (!s.waiterPasscode) s.waiterPasscode = '5678';
+      if (!Array.isArray(s.waiters)) s.waiters = [];
       if (!s.waiterSessionVersion) s.waiterSessionVersion = 1;
       if (!s.defaultHourlyRate) s.defaultHourlyRate = 120;
       s.dayCutoffHour = Number.isFinite(Number(s.dayCutoffHour)) ? Math.max(0, Math.min(5, parseInt(s.dayCutoffHour, 10))) : 0;
@@ -1925,13 +1981,14 @@
         updateSyncBadge(true);
         if (remote && Array.isArray(remote.menu) && Array.isArray(remote.tables)) {
           const normRemote = normalizeState(remote);
-          if (userRole === 'waiter' && currentSession && (normRemote.waiterSessionVersion || 1) > (currentSession.waiterSessionVersion || 1)) {
+          var waiterRemoved = userRole === 'waiter' && currentSession && currentSession.waiterId && currentSession.waiterId !== 'generic_waiter' && currentSession.waiterId !== 'owner_preview' && (!Array.isArray(normRemote.waiters) || !normRemote.waiters.some(function (w) { return w.id === currentSession.waiterId; }));
+          if (userRole === 'waiter' && currentSession && ((normRemote.waiterSessionVersion || 1) > (currentSession.waiterSessionVersion || 1) || waiterRemoved)) {
             if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
             currentSession = null;
             state = null;
             saveSession(null);
             showOnboarding('join');
-            showToast('Garson şifresi patron tarafından yenilendi. Lütfen tekrar giriş yapın.', 'warning');
+            showToast(waiterRemoved ? 'Garson kaydınız patron tarafından kaldırıldı.' : 'Garson şifresi patron tarafından yenilendi. Lütfen tekrar giriş yapın.', 'warning');
             return;
           }
           if (forceApply || (normRemote.updatedAt && normRemote.updatedAt > (state.updatedAt || 0) && normRemote.updatedBy !== DEVICE_ID)) {
@@ -2022,12 +2079,21 @@
       document.getElementById('obJoinCode').value = code;
     }
 
-    function enterBusiness(businessState, role) {
+    function getCurrentActorName() {
+      if (userRole === 'owner') return 'Patron';
+      if (currentSession && currentSession.waiterName) return currentSession.waiterName;
+      return 'Garson';
+    }
+
+    function enterBusiness(businessState, role, actorInfo) {
       state = normalizeState(businessState);
       userRole = role;
+      var actor = actorInfo || {};
       currentSession = {
         businessCode: state.businessCode,
-        role,
+        role: role,
+        waiterId: role === 'owner' ? 'owner' : (actor.waiterId || 'generic_waiter'),
+        waiterName: role === 'owner' ? 'Patron' : (actor.waiterName || 'Garson'),
         waiterSessionVersion: state.waiterSessionVersion || 1
       };
       saveSession(currentSession);
@@ -2104,7 +2170,7 @@
 
     function applyRoleUI() {
       const isOwner = userRole === 'owner';
-      document.getElementById('currentRoleLabel').textContent = isOwner ? 'Patron' : 'Garson';
+      document.getElementById('currentRoleLabel').textContent = isOwner ? 'Patron' : ((currentSession && currentSession.waiterName) ? currentSession.waiterName : 'Garson');
       const roleBtn = document.getElementById('openRoleModalBtn');
       roleBtn.className = isOwner
         ? 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-bold rounded-xl border transition bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
@@ -2300,6 +2366,7 @@
               </div>
             </div>
             <div class="my-2 text-xs text-slate-600 line-clamp-2">
+              ${isOccupied && table.openedBy ? `<div class="text-[10px] font-bold text-slate-500 mb-0.5">Açan: ${escapeHTML(table.openedBy)}</div>` : ''}
               ${hourlyInfo.active ? `<div class="font-bold text-indigo-800 mb-0.5">Açılış: ${hourlyInfo.startTimeText} (${hourlyInfo.durationText})</div>` : ''}
               ${itemCount > 0 ? previewItems + (items.length > 2 ? ` +${items.length - 2} çeşit` : '') : (pendingCount > 0 ? 'Sipariş hazırlanıyor...' : (hourlyInfo.active ? 'Süre işliyor...' : (table.isHourly ? 'Başlatmak için dokunun' : 'Sipariş girmek için dokunun')))}
             </div>
@@ -2467,6 +2534,7 @@
 
       document.getElementById('modalTableTitle').textContent = table.name;
       document.getElementById('modalTableIcon').textContent = table.name.slice(0, 2).toUpperCase();
+      document.getElementById('modalTableSubtitle').textContent = table.openedBy ? ('Masayı açan: ' + table.openedBy) : 'Ürünlere dokunarak hazırlık listesine veya sepete ekleyin';
 
       const cats = ['Tümü', ...new Set(state.menu.map(p => p.category))];
       document.getElementById('orderCategoryPills').innerHTML = cats.map(c => `
@@ -2628,6 +2696,10 @@
         return;
       }
 
+      var wasEmpty = (!table.items || table.items.length === 0) && (!table.pendingItems || table.pendingItems.length === 0) && !table.startedAt;
+      if (delta > 0 && (wasEmpty || !table.openedBy)) {
+        table.openedBy = getCurrentActorName();
+      }
       if (delta > 0 && table.isHourly && !table.startedAt) {
         table.startedAt = Date.now();
       }
@@ -2660,6 +2732,10 @@
         return;
       }
 
+      var wasEmptyDel = (!table.items || table.items.length === 0) && (!table.pendingItems || table.pendingItems.length === 0) && !table.startedAt;
+      if (delta > 0 && (wasEmptyDel || !table.openedBy)) {
+        table.openedBy = getCurrentActorName();
+      }
       const existing = table.items.find(i => i.productId === productId);
       if (delta > 0) {
         if (existing) existing.qty += delta;
@@ -2729,6 +2805,8 @@
         time: timeStr,
         afterMidnight,
         tableName: table.name,
+        openedBy: table.openedBy || '-',
+        closedBy: getCurrentActorName(),
         paymentMethod: selectedPayMethod,
         items: soldItems,
         discount: billing.discount,
@@ -2741,6 +2819,7 @@
       table.items = [];
       table.pendingItems = [];
       table.startedAt = null;
+      table.openedBy = '';
       table.carriedHourlyFee = 0;
       table.discountType = 'percent';
       table.discountValue = 0;
@@ -2818,9 +2897,11 @@
       target.carriedHourlyFee = (Number(target.carriedHourlyFee) || 0) + (Number(source.carriedHourlyFee) || 0);
       target.paidAmount = (Number(target.paidAmount) || 0) + (Number(source.paidAmount) || 0);
 
+      if (!target.openedBy) target.openedBy = source.openedBy || getCurrentActorName();
       source.items = [];
       source.pendingItems = [];
       source.startedAt = null;
+      source.openedBy = '';
       source.carriedHourlyFee = 0;
       source.discountType = 'percent';
       source.discountValue = 0;
@@ -2933,6 +3014,8 @@
         time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
         afterMidnight: bizInfo.isAfterMidnight,
         tableName: `${table.name} (Parçalı)`,
+        openedBy: table.openedBy || '-',
+        closedBy: getCurrentActorName(),
         paymentMethod: method,
         items: [{ productId: 'partial', name: 'Parçalı Hesap Ödemesi', qty: 1, price: amount, cost: 0 }],
         revenue: amount,
@@ -2946,6 +3029,7 @@
         table.items = [];
         table.pendingItems = [];
         table.startedAt = null;
+        table.openedBy = '';
         table.carriedHourlyFee = 0;
         table.discountType = 'percent';
         table.discountValue = 0;
@@ -2996,6 +3080,8 @@
         time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
         afterMidnight: bizInfo.isAfterMidnight,
         tableName: `${table.name} (Ürün Bazlı)`,
+        openedBy: table.openedBy || '-',
+        closedBy: getCurrentActorName(),
         paymentMethod: method,
         items: soldItems,
         revenue,
@@ -3008,6 +3094,7 @@
       if (table.items.length === 0 && afterBilling.remaining <= 0.05) {
         table.pendingItems = [];
         table.startedAt = null;
+        table.openedBy = '';
         table.carriedHourlyFee = 0;
         table.discountType = 'percent';
         table.discountValue = 0;
@@ -3287,7 +3374,8 @@
       const filteredSales = state.sales.filter(s => {
         const matchDate = !reportDateFilter || s.date === reportDateFilter;
         const itemsText = s.items.map(i => i.name).join(' ').toLowerCase();
-        const matchQ = !searchQ || s.tableName.toLowerCase().includes(searchQ) || itemsText.includes(searchQ);
+        const waiterText = ((s.openedBy || '') + ' ' + (s.closedBy || '')).toLowerCase();
+        const matchQ = !searchQ || s.tableName.toLowerCase().includes(searchQ) || itemsText.includes(searchQ) || waiterText.includes(searchQ);
         return matchDate && matchQ;
       });
 
@@ -3326,12 +3414,16 @@
 
       const tbody = document.getElementById('salesLogBody');
       if (filteredSales.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Seçili kriterlere uygun satış kaydı bulunamadı.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Seçili kriterlere uygun satış kaydı bulunamadı.</td></tr>`;
       } else {
         tbody.innerHTML = filteredSales.map(s => `
           <tr class="hover:bg-slate-50/80">
             <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap"><div>${s.date} <span class="font-semibold text-slate-900">${s.time}</span></div>${s.afterMidnight ? '<div class="text-[10px] font-bold text-amber-700 mt-0.5">(12\'den sonra)</div>' : ''}</td>
             <td class="py-3 px-4 font-bold text-slate-900">${escapeHTML(s.tableName)}</td>
+            <td class="py-3 px-4 text-[11px] text-slate-600 whitespace-nowrap">
+              <div><span class="text-slate-400">Açan:</span> <span class="font-semibold text-slate-800">${escapeHTML(s.openedBy || '-')}</span></div>
+              <div><span class="text-slate-400">Kapatan:</span> <span class="font-semibold text-slate-800">${escapeHTML(s.closedBy || '-')}</span></div>
+            </td>
             <td class="py-3 px-4 text-xs text-slate-600">${s.items.map(i => `${i.qty}x ${escapeHTML(i.name)}`).join(', ')}</td>
             <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">${escapeHTML(s.paymentMethod)}</span></td>
             <td class="py-3 px-4 text-right font-bold text-slate-900">${formatTRY(s.revenue)}</td>
@@ -3704,6 +3796,7 @@
         return;
       }
 
+      var actorInfo = {};
       if (role === 'owner') {
         if (enteredPin !== (found.ownerPin || '1234')) {
           recordFailedJoin();
@@ -3711,7 +3804,14 @@
           return;
         }
       } else {
-        if (!enteredWaiterPass || enteredWaiterPass !== (found.waiterPasscode || '5678')) {
+        var matchedNamedWaiter = Array.isArray(found.waiters)
+          ? found.waiters.find(function (w) { return String(w.passcode) === enteredWaiterPass; })
+          : null;
+        if (matchedNamedWaiter) {
+          actorInfo = { waiterId: matchedNamedWaiter.id, waiterName: matchedNamedWaiter.name };
+        } else if (enteredWaiterPass && enteredWaiterPass === (found.waiterPasscode || '5678')) {
+          actorInfo = { waiterId: 'generic_waiter', waiterName: 'Garson (Genel)' };
+        } else {
           recordFailedJoin();
           showToast('İşletme kodu veya Garson şifresi hatalı!', 'error');
           return;
@@ -3719,8 +3819,8 @@
       }
 
       failedJoinAttempts = 0;
-      enterBusiness(found, role);
-      showToast(`${found.bizName} işletmesine ${role === 'owner' ? 'Patron' : 'Garson'} olarak bağlanıldı.`);
+      enterBusiness(found, role, actorInfo);
+      showToast(`${found.bizName} işletmesine ${role === 'owner' ? 'Patron' : actorInfo.waiterName} olarak bağlanıldı.`);
     });
 
     // --- APP EVENT LISTENERS ---
@@ -3854,6 +3954,7 @@
     document.getElementById('startHourlyTableBtn').addEventListener('click', () => {
       const table = state.tables.find(t => t.id === activeTableId);
       if (!table || !table.isHourly) return;
+      if (!table.openedBy) table.openedBy = getCurrentActorName();
       table.startedAt = Date.now();
       saveState();
       renderTableModal();
@@ -3988,6 +4089,9 @@
     document.getElementById('openBackupModalBtn').addEventListener('click', () => {
       setSettingsTab('business');
       document.getElementById('settingsBizCodeDisplay').textContent = state.businessCode || '---';
+      var webUrlEl = document.getElementById('webAppUrlDisplay');
+      if (webUrlEl) webUrlEl.value = APP_CLOUD_CONFIG.webAppUrl || '';
+      renderNamedWaitersList();
       document.getElementById('bizNameInput').value = state.bizName || '';
       document.getElementById('defaultHourlyRateInput').value = state.defaultHourlyRate || 120;
       document.getElementById('dayCutoffHourSelect').value = String(state.dayCutoffHour || 0);
@@ -4072,8 +4176,74 @@
     document.getElementById('copyBizCodeBtn').addEventListener('click', () => {
       if (state && state.businessCode) copyTextSafe(state.businessCode, `İşletme kodu kopyalandı: ${state.businessCode}`);
     });
+    document.getElementById('copyWebAppUrlBtn').addEventListener('click', function () {
+      copyTextSafe(APP_CLOUD_CONFIG.webAppUrl || window.location.href.split('?')[0], 'Web erişim linki kopyalandı!');
+    });
+
+    function renderNamedWaitersList() {
+      var listEl = document.getElementById('namedWaitersList');
+      if (!listEl || !state) return;
+      var waiters = Array.isArray(state.waiters) ? state.waiters : [];
+      if (!waiters.length) {
+        listEl.innerHTML = '<div class="text-[11px] text-slate-500 bg-white border border-dashed border-slate-200 rounded-xl p-3 text-center">Henüz isimli garson eklenmedi. Eklediğinizde her garson kendi şifresiyle giriş yapar.</div>';
+        return;
+      }
+      listEl.innerHTML = waiters.map(function (w) {
+        return '<div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">' +
+          '<div class="min-w-0">' +
+            '<div class="text-xs font-bold text-slate-900 truncate">' + escapeHTML(w.name) + '</div>' +
+            '<div class="text-[11px] font-semibold text-slate-500">Şifre: <span class="font-bold text-slate-800">' + escapeHTML(w.passcode) + '</span></div>' +
+          '</div>' +
+          '<button type="button" data-del-waiter-id="' + escapeHTML(w.id) + '" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold shrink-0 transition">Sil</button>' +
+        '</div>';
+      }).join('');
+      listEl.querySelectorAll('button[data-del-waiter-id]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.dataset.delWaiterId;
+          state.waiters = (state.waiters || []).filter(function (w) { return w.id !== id; });
+          saveState();
+          renderNamedWaitersList();
+          showToast('Garson silindi ve oturumu kapatıldı.');
+        });
+      });
+    }
+
+    document.getElementById('addNamedWaiterBtn').addEventListener('click', function () {
+      var name = document.getElementById('newWaiterNameInput').value.trim();
+      var pass = document.getElementById('newWaiterPersonalPassInput').value.trim();
+      if (!name) {
+        showToast('Lütfen garson adını girin.', 'error');
+        return;
+      }
+      if (!pass || pass.length < 4) {
+        showToast('Garson şifresi en az 4 karakter olmalıdır.', 'error');
+        return;
+      }
+      if (pass === (state.ownerPin || '1234') || pass === (state.waiterPasscode || '5678')) {
+        showToast('Bu şifre Patron PIN veya genel garson şifresiyle aynı olamaz.', 'error');
+        return;
+      }
+      if (!Array.isArray(state.waiters)) state.waiters = [];
+      if (state.waiters.some(function (w) { return String(w.passcode) === pass; })) {
+        showToast('Bu şifre zaten başka bir garsona atanmış.', 'error');
+        return;
+      }
+      state.waiters.push({
+        id: 'w_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+        name: name,
+        passcode: pass,
+        createdAt: Date.now()
+      });
+      saveState();
+      document.getElementById('newWaiterNameInput').value = '';
+      document.getElementById('newWaiterPersonalPassInput').value = '';
+      renderNamedWaitersList();
+      showToast(name + ' garson olarak eklendi.');
+    });
+
     document.getElementById('copyWaiterLinkBtn').addEventListener('click', () => {
-      const base = window.location.href.split('?')[0];
+      const isWeb = window.location.protocol.indexOf('http') === 0 && window.location.hostname !== 'localhost';
+      const base = isWeb ? window.location.href.split('?')[0] : (APP_CLOUD_CONFIG.webAppUrl || window.location.href.split('?')[0]);
       const link = `${base}?code=${encodeURIComponent(state.businessCode)}&role=waiter`;
       copyTextSafe(link, 'Garson davet linki kopyalandı!');
     });
