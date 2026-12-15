@@ -7,11 +7,11 @@
   <meta name="description" content="Maraton POS ile kafe, restoran ve bilardo salonlarınızda masa, sipariş, stok, garson ve ciro takibini telefon, tablet ve bilgisayardan kolayca yönetin." />
   <meta name="keywords" content="Maraton POS, adisyon programı, kafe pos, restoran adisyon, masa takip, garson sipariş sistemi, bulut pos" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://maratonpos.com.tr/" />
+  <link rel="canonical" href="https://maratonapp.com.tr/" />
   <meta property="og:title" content="Maraton POS — Kafe & Restoran Adisyon Sistemi" />
   <meta property="og:description" content="Masa, sipariş, saatlik ücret, stok ve günlük ciro takibi. Android, iPhone (iOS) ve bilgisayardan anlık bulut senkronizasyonu." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://maratonpos.com.tr/" />
+  <meta property="og:url" content="https://maratonapp.com.tr/" />
   <meta property="og:site_name" content="Maraton POS" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -24,7 +24,7 @@
       "name": "Maraton POS",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Android, iOS, Web",
-      "url": "https://maratonpos.com.tr/",
+      "url": "https://maratonapp.com.tr/",
       "description": "Kafe ve restoranlar için masa, adisyon, garson, stok ve ciro takip sistemi."
     }
   </script>
@@ -324,6 +324,15 @@
             <input type="password" id="obJoinWaiterPass" placeholder="Garson şifresini girin" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
 
+          <div id="obJoinWaiterOtpWrap" class="hidden bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-bold text-sky-900">Patron E-posta Onay Kodu</div>
+            <p class="text-[11px] text-sky-800 leading-relaxed">Güvenlik için patronun kayıtlı e-posta adresine 6 haneli onay kodu gönderildi. Lütfen patrondan kodu alıp girin.</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="obJoinWaiterOtpInput" inputmode="numeric" maxlength="6" placeholder="6 haneli onay kodu" class="w-full min-w-0 sm:flex-1 px-3 py-2 bg-white border border-sky-300 rounded-xl text-sm font-bold tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <button type="button" id="obJoinWaiterResendBtn" class="w-full sm:w-auto px-3 py-2 bg-white hover:bg-sky-100 text-sky-900 border border-sky-300 text-xs font-bold rounded-xl shrink-0">Tekrar Gönder</button>
+            </div>
+          </div>
+
           <div id="obJoinPinWrap" class="hidden">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Patron PIN Kodu</label>
             <input type="password" id="obJoinPin" inputmode="numeric" placeholder="Patron PIN kodunu girin" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
@@ -333,7 +342,7 @@
 
           <button type="submit" id="joinSubmitBtn" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
             <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span>İşletmeye Bağlan</span>
+            <span id="joinSubmitBtnText">İşletmeye Bağlan</span>
           </button>
 
           <div class="text-center">
@@ -997,15 +1006,22 @@
         </button>
       </div>
       <div class="p-5 space-y-3">
-        <button type="button" id="selectWaiterRoleBtn" class="w-full p-4 rounded-2xl border-2 border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 text-left transition flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
-            <i data-lucide="smartphone" class="w-5 h-5"></i>
+        <div class="p-4 rounded-2xl border-2 border-slate-200 bg-sky-50/60 space-y-2.5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+              <i data-lucide="user-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm">Garson Hesabına Geç (Şifreli)</div>
+              <div class="text-xs text-slate-500">Kayıtlı garsonlardan birini seçip kişisel şifresini girin.</div>
+            </div>
           </div>
-          <div>
-            <div class="font-bold text-slate-900 text-sm">Garson Modu</div>
-            <div class="text-xs text-slate-500">Masalara sipariş girer, hazırlanacakları görür ve ödeme alır. Ciro ve kâr gizlidir.</div>
-          </div>
-        </button>
+          <div id="roleModalWaitersList" class="flex flex-wrap gap-1.5"></div>
+          <form id="waiterSwitchForm" class="flex gap-2 pt-0.5">
+            <input type="password" id="waiterSwitchPassInput" placeholder="Seçili garson şifresi" class="flex-1 min-w-0 px-3 py-2 bg-white border border-sky-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <button type="submit" id="waiterSwitchSubmitBtn" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shrink-0">Giriş</button>
+          </form>
+        </div>
 
         <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 space-y-2.5">
           <div class="flex items-center gap-3">
@@ -1165,7 +1181,7 @@
             </div>
           </div>
 
-          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-2">
+          <div class="hidden bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-2">
             <label class="block text-xs font-bold text-sky-900">Garson Giriş Şifresi (Güvenlik)</label>
             <div class="flex flex-col sm:flex-row gap-2">
               <input type="text" id="newWaiterPassInput" placeholder="Min 4 karakter" class="w-full min-w-0 sm:flex-1 px-3 py-2 bg-white border border-sky-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
@@ -1447,7 +1463,7 @@
       firebaseRtdbUrl: 'https://maraton-adisyon-sistemi-default-rtdb.europe-west1.firebasedatabase.app',
       firebaseApiKey: 'AIzaSyDmZbTR8TA6yK-RtykBZiD60nsAl-jUykM',
       emailWebhookUrl: 'https://script.google.com/macros/s/AKfycby-WqOKtXNSc7Sj-nYXUMUVuMja5D1FmXKrnP2JAMURUARRbcv4VRLNgzWfQim2puqR/exec',
-      webAppUrl: 'https://maratonpos.com.tr/'
+      webAppUrl: 'https://maratonapp.com.tr/'
     };
 
     const APP_BILLING_CONFIG = {
@@ -1981,7 +1997,10 @@
         updateSyncBadge(true);
         if (remote && Array.isArray(remote.menu) && Array.isArray(remote.tables)) {
           const normRemote = normalizeState(remote);
-          var waiterRemoved = userRole === 'waiter' && currentSession && currentSession.waiterId && currentSession.waiterId !== 'generic_waiter' && currentSession.waiterId !== 'owner_preview' && (!Array.isArray(normRemote.waiters) || !normRemote.waiters.some(function (w) { return w.id === currentSession.waiterId; }));
+          var matchedSessionWaiter = (userRole === 'waiter' && currentSession && currentSession.waiterId && Array.isArray(normRemote.waiters))
+            ? normRemote.waiters.find(function (w) { return w.id === currentSession.waiterId; })
+            : null;
+          var waiterRemoved = userRole === 'waiter' && (!matchedSessionWaiter || (currentSession.waiterPasscode && String(matchedSessionWaiter.passcode) !== String(currentSession.waiterPasscode)));
           if (userRole === 'waiter' && currentSession && ((normRemote.waiterSessionVersion || 1) > (currentSession.waiterSessionVersion || 1) || waiterRemoved)) {
             if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
             currentSession = null;
@@ -2092,8 +2111,9 @@
       currentSession = {
         businessCode: state.businessCode,
         role: role,
-        waiterId: role === 'owner' ? 'owner' : (actor.waiterId || 'generic_waiter'),
+        waiterId: role === 'owner' ? 'owner' : (actor.waiterId || ''),
         waiterName: role === 'owner' ? 'Patron' : (actor.waiterName || 'Garson'),
+        waiterPasscode: role === 'owner' ? '' : (actor.waiterPasscode || ''),
         waiterSessionVersion: state.waiterSessionVersion || 1
       };
       saveSession(currentSession);
@@ -3503,12 +3523,74 @@
 
     document.getElementById('onboardTabCreate').addEventListener('click', () => setOnboardingTab('create'));
     document.getElementById('onboardTabJoin').addEventListener('click', () => setOnboardingTab('join'));
+    var pendingWaiterJoinOtp = null;
+
+    function resetWaiterJoinOtp() {
+      pendingWaiterJoinOtp = null;
+      var wrap = document.getElementById('obJoinWaiterOtpWrap');
+      var inp = document.getElementById('obJoinWaiterOtpInput');
+      var txt = document.getElementById('joinSubmitBtnText');
+      if (wrap) wrap.classList.add('hidden');
+      if (inp) inp.value = '';
+      if (txt) txt.textContent = 'İşletmeye Bağlan';
+    }
+
     document.querySelectorAll('input[name="obJoinRole"]').forEach(r => {
       r.addEventListener('change', () => {
         const isOwner = document.querySelector('input[name="obJoinRole"]:checked').value === 'owner';
         document.getElementById('obJoinPinWrap').classList.toggle('hidden', !isOwner);
         document.getElementById('obJoinWaiterPassWrap').classList.toggle('hidden', isOwner);
+        if (isOwner) resetWaiterJoinOtp();
       });
+    });
+    document.getElementById('obJoinCode').addEventListener('input', resetWaiterJoinOtp);
+    document.getElementById('obJoinWaiterPass').addEventListener('input', resetWaiterJoinOtp);
+
+    async function sendWaiterJoinOtp(found, waiter) {
+      var ownerMail = normalizeEmail(found.ownerEmail || (found.emailSettings && found.emailSettings.recipient) || '');
+      if (!ownerMail) return { skip: true };
+      var otp = generateOtpCode();
+      var res = await sendEmailPayload(
+        ownerMail,
+        'Maraton POS — Garson İlk Giriş Onay Kodu',
+        'Merhaba,\n\n"' + (found.bizName || found.businessCode) + '" (' + found.businessCode + ') işletmenize "' + waiter.name + '" garson hesabıyla yeni bir cihazdan ilk giriş yapılmak isteniyor.\n\nOnay Kodunuz: ' + otp + '\n\nBu girişi onaylıyorsanız kodu garsona iletin. (10 dakika geçerlidir.)'
+      );
+      if (!res.ok) return { ok: false, error: res.error };
+      pendingWaiterJoinOtp = {
+        businessCode: found.businessCode,
+        waiterId: waiter.id,
+        waiterPass: String(waiter.passcode),
+        otp: otp,
+        expiresAt: Date.now() + 10 * 60 * 1000
+      };
+      document.getElementById('obJoinWaiterOtpWrap').classList.remove('hidden');
+      document.getElementById('joinSubmitBtnText').textContent = 'Onayla ve Bağlan';
+      return { ok: true };
+    }
+
+    document.getElementById('obJoinWaiterResendBtn').addEventListener('click', async function () {
+      var code = document.getElementById('obJoinCode').value.trim().toUpperCase();
+      var enteredWaiterPass = document.getElementById('obJoinWaiterPass').value.trim();
+      if (!code || !enteredWaiterPass) {
+        showToast('İşletme kodu ve garson şifresini girin.', 'error');
+        return;
+      }
+      var found = await fetchRemoteTenant(code);
+      if (!found) found = getLocalTenant(code);
+      var w = found && Array.isArray(found.waiters) ? found.waiters.find(function (x) { return String(x.passcode) === enteredWaiterPass; }) : null;
+      if (!found || !w) {
+        showToast('İşletme kodu veya garson şifresi hatalı!', 'error');
+        return;
+      }
+      var btn = this;
+      btn.disabled = true;
+      try {
+        var r = await sendWaiterJoinOtp(found, w);
+        if (r.ok) showToast('Onay kodu patronun e-posta adresine tekrar gönderildi.');
+        else showToast(r.error || 'Kod gönderilemedi.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     var pendingCreateOtp = null;
@@ -3634,10 +3716,13 @@
           return;
         }
         var lines = businesses.map(function (b, idx) {
+          var wText = (Array.isArray(b.waiters) && b.waiters.length)
+            ? b.waiters.map(function (w) { return w.name + ' (' + w.passcode + ')'; }).join(', ')
+            : 'Kayıtlı garson yok';
           return (idx + 1) + ') ' + (b.bizName || 'İşletme') + '\n' +
                  '   • İşletme Kodu: ' + b.businessCode + '\n' +
                  '   • Patron PIN: ' + (b.ownerPin || '1234') + '\n' +
-                 '   • Garson Şifresi: ' + (b.waiterPasscode || '5678');
+                 '   • Kayıtlı Garsonlar: ' + wText;
         }).join('\n\n');
         var body = 'Merhaba,\n\nKayıtlı e-posta adresinize bağlı Maraton POS işletme bilgileriniz aşağıdadır:\n\n' + lines + '\n\nİyi çalışmalar dileriz.';
         var res = await sendEmailPayload(email, 'Maraton POS — İşletme Kodu ve Şifre Bilgileriniz', body);
@@ -3804,13 +3889,47 @@
           return;
         }
       } else {
-        var matchedNamedWaiter = Array.isArray(found.waiters)
-          ? found.waiters.find(function (w) { return String(w.passcode) === enteredWaiterPass; })
-          : null;
+        if (!Array.isArray(found.waiters) || found.waiters.length === 0) {
+          showToast('Patron henüz garson hesabı eklememiş. Ayarlar > Garson Erişimi bölümünden garson eklenmelidir.', 'error');
+          return;
+        }
+        var matchedNamedWaiter = found.waiters.find(function (w) { return String(w.passcode) === enteredWaiterPass; });
         if (matchedNamedWaiter) {
-          actorInfo = { waiterId: matchedNamedWaiter.id, waiterName: matchedNamedWaiter.name };
-        } else if (enteredWaiterPass && enteredWaiterPass === (found.waiterPasscode || '5678')) {
-          actorInfo = { waiterId: 'generic_waiter', waiterName: 'Garson (Genel)' };
+          var ownerMail = normalizeEmail(found.ownerEmail || (found.emailSettings && found.emailSettings.recipient) || '');
+          if (ownerMail) {
+            if (!pendingWaiterJoinOtp || pendingWaiterJoinOtp.businessCode !== found.businessCode || pendingWaiterJoinOtp.waiterId !== matchedNamedWaiter.id || pendingWaiterJoinOtp.waiterPass !== enteredWaiterPass || Date.now() > pendingWaiterJoinOtp.expiresAt) {
+              var joinBtn = document.getElementById('joinSubmitBtn');
+              var joinTxt = document.getElementById('joinSubmitBtnText');
+              joinBtn.disabled = true;
+              joinTxt.textContent = 'Onay Kodu Gönderiliyor...';
+              try {
+                var sendRes = await sendWaiterJoinOtp(found, matchedNamedWaiter);
+                if (!sendRes.ok && !sendRes.skip) {
+                  joinTxt.textContent = 'İşletmeye Bağlan';
+                  showToast(sendRes.error || 'Patron mailine onay kodu gönderilemedi.', 'error');
+                  return;
+                }
+                if (sendRes.ok) {
+                  showToast('Patronun e-posta adresine onay kodu gönderildi.');
+                  return;
+                }
+              } finally {
+                joinBtn.disabled = false;
+              }
+            } else {
+              var enteredOtp = document.getElementById('obJoinWaiterOtpInput').value.trim();
+              if (!enteredOtp || enteredOtp !== pendingWaiterJoinOtp.otp) {
+                showToast('Patron onay kodu hatalı! Lütfen patrondan 6 haneli kodu alın.', 'error');
+                return;
+              }
+              resetWaiterJoinOtp();
+            }
+          }
+          actorInfo = {
+            waiterId: matchedNamedWaiter.id,
+            waiterName: matchedNamedWaiter.name,
+            waiterPasscode: matchedNamedWaiter.passcode
+          };
         } else {
           recordFailedJoin();
           showToast('İşletme kodu veya Garson şifresi hatalı!', 'error');
@@ -3912,32 +4031,93 @@
     });
 
     // Role Modal
+    var selectedSwitchWaiterId = null;
+
+    function renderRoleModalWaiters() {
+      var listEl = document.getElementById('roleModalWaitersList');
+      var formEl = document.getElementById('waiterSwitchForm');
+      if (!listEl || !state) return;
+      var waiters = Array.isArray(state.waiters) ? state.waiters : [];
+      if (!waiters.length) {
+        selectedSwitchWaiterId = null;
+        listEl.innerHTML = '<div class="text-[11px] text-slate-500 bg-white border border-dashed border-sky-200 rounded-xl p-2.5 w-full">Henüz kayıtlı garson yok. Patron ayarlarından garson ekleyebilirsiniz.</div>';
+        formEl.classList.add('hidden');
+        return;
+      }
+      formEl.classList.remove('hidden');
+      if (!selectedSwitchWaiterId || !waiters.some(function (w) { return w.id === selectedSwitchWaiterId; })) {
+        selectedSwitchWaiterId = waiters[0].id;
+      }
+      listEl.innerHTML = waiters.map(function (w) {
+        var isSel = w.id === selectedSwitchWaiterId;
+        var isCurrent = userRole === 'waiter' && currentSession && currentSession.waiterId === w.id;
+        return '<button type="button" data-role-waiter-id="' + escapeHTML(w.id) + '" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ' +
+          (isSel ? 'bg-sky-600 text-white border-sky-600 shadow-sm' : 'bg-white text-slate-700 border-sky-200 hover:bg-sky-100') + '">' +
+          escapeHTML(w.name) + (isCurrent ? ' (Aktif)' : '') +
+        '</button>';
+      }).join('');
+      listEl.querySelectorAll('button[data-role-waiter-id]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedSwitchWaiterId = btn.dataset.roleWaiterId;
+          renderRoleModalWaiters();
+          document.getElementById('waiterSwitchPassInput').value = '';
+          document.getElementById('waiterSwitchPassInput').focus();
+        });
+      });
+    }
+
     document.getElementById('openRoleModalBtn').addEventListener('click', () => {
       document.getElementById('ownerPinInput').value = '';
+      document.getElementById('waiterSwitchPassInput').value = '';
+      renderRoleModalWaiters();
       document.getElementById('roleModal').classList.remove('hidden');
       if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
     });
     document.getElementById('closeRoleModalBtn').addEventListener('click', () => document.getElementById('roleModal').classList.add('hidden'));
-    document.getElementById('selectWaiterRoleBtn').addEventListener('click', () => {
-      userRole = 'waiter';
-      if (currentSession) {
-        currentSession.role = 'waiter';
-        saveSession(currentSession);
+
+    document.getElementById('waiterSwitchForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var waiters = Array.isArray(state && state.waiters) ? state.waiters : [];
+      var target = waiters.find(function (w) { return w.id === selectedSwitchWaiterId; });
+      if (!target) {
+        showToast('Lütfen bir garson seçin.', 'error');
+        return;
       }
+      var entered = document.getElementById('waiterSwitchPassInput').value.trim();
+      if (!entered || entered !== String(target.passcode)) {
+        showToast('Garson şifresi hatalı!', 'error');
+        return;
+      }
+      userRole = 'waiter';
+      currentSession = {
+        businessCode: state.businessCode,
+        role: 'waiter',
+        waiterId: target.id,
+        waiterName: target.name,
+        waiterPasscode: target.passcode,
+        waiterSessionVersion: state.waiterSessionVersion || 1
+      };
+      saveSession(currentSession);
       document.getElementById('roleModal').classList.add('hidden');
       applyRoleUI();
-      showToast('Garson moduna geçildi.');
+      showToast(target.name + ' hesabına geçildi.');
     });
+
     document.getElementById('ownerPinForm').addEventListener('submit', e => {
       e.preventDefault();
       const entered = document.getElementById('ownerPinInput').value.trim();
       const expected = state.ownerPin || '1234';
       if (entered === expected) {
         userRole = 'owner';
-        if (currentSession) {
-          currentSession.role = 'owner';
-          saveSession(currentSession);
-        }
+        currentSession = {
+          businessCode: state.businessCode,
+          role: 'owner',
+          waiterId: 'owner',
+          waiterName: 'Patron',
+          waiterPasscode: '',
+          waiterSessionVersion: state.waiterSessionVersion || 1
+        };
+        saveSession(currentSession);
         document.getElementById('roleModal').classList.add('hidden');
         applyRoleUI();
         showToast('Patron moduna geçildi.');
@@ -4597,7 +4777,25 @@
         if (!loaded) loaded = await fetchRemoteTenant(currentSession.businessCode);
         if (!loaded && currentSession.businessCode === 'DEMO01') loaded = createDefaultDemoState('DEMO01');
         if (loaded) {
-          enterBusiness(loaded, currentSession.role || 'waiter');
+          var savedRole = currentSession.role || 'waiter';
+          if (savedRole === 'waiter') {
+            var validWaiter = Array.isArray(loaded.waiters)
+              ? loaded.waiters.find(function (w) { return w.id === currentSession.waiterId; })
+              : null;
+            if (!validWaiter) {
+              currentSession = null;
+              saveSession(null);
+              showOnboarding('join');
+            } else {
+              enterBusiness(loaded, 'waiter', {
+                waiterId: validWaiter.id,
+                waiterName: validWaiter.name,
+                waiterPasscode: validWaiter.passcode
+              });
+            }
+          } else {
+            enterBusiness(loaded, 'owner');
+          }
         } else {
           showOnboarding('join');
         }
